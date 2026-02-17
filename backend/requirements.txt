@@ -1,0 +1,20 @@
+Flask==2.3.0
+Flask-CORS==4.0.0
+pymongo==4.5.0
+bcrypt==4.0.1
+python-dotenv==1.0.0
+
+# AI Dependencies
+torch==2.0.1
+torchvision==0.15.2
+facenet-pytorch==2.5.3
+# openai-whisper==20230314
+edge-tts==6.1.9
+sentence-transformers==2.2.2
+
+# Image Processing
+Pillow==10.0.0
+opencv-python==4.8.0.76
+
+# Audio Processing
+pydub==0.25.1
