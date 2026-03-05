@@ -1,0 +1,22 @@
+# Cloudflare Tunnel Configuration for Blind Exam Backend
+#
+# INSTRUCTIONS:
+# 1. Replace YOUR-TUNNEL-ID-HERE with your actual Tunnel ID
+#    (from: cloudflared tunnel create blind-exam-backend)
+#
+# 2. Replace the credentials-file path with the actual path
+#    to your tunnel credentials JSON file
+#
+# 3. Save this file as: ~/.cloudflared/config.yml
+#    Windows: C:\Users\YOUR-NAME\.cloudflared\config.yml
+#    Mac/Linux: ~/.cloudflared/config.yml
+
+tunnel:e0094839-ebab-43b3-bb4d-22fdec205c01
+credentials-file: C:\Users\Asus\.cloudflared\e0094839-ebab-43b3-bb4d-22fdec205c01.json
+
+# For Mac/Linux, use this path instead:
+# credentials-file: /home/YOUR-NAME/.cloudflared/e0094839-ebab-43b3-bb4d-22fdec205c01.json
+
+ingress:
+  # Route all traffic to Flask backend on port 5000
+  - service: http://localhost:5000

@@ -7,7 +7,16 @@ import os
 app = Flask(__name__)
 app.config.from_object(Config)
 
+# CORS: Allow all origins for local development (file://, localhost:8080, etc.)
+# Manual after_request handler is more reliable than flask-cors resource patterns
 CORS(app)
+
+@app.after_request
+def after_request(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+    return response
 
 # Ensure upload directories exist
 os.makedirs(Config.AUDIO_FOLDER, exist_ok=True)

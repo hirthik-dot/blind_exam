@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 
 const CreateExam = () => {
     const [examId, setExamId] = useState('');
@@ -55,7 +55,7 @@ const CreateExam = () => {
         };
 
         try {
-            const response = await axios.post('http://localhost:5000/api/admin/create_exam', examData);
+            const response = await api.post('/api/admin/create_exam', examData);
             setStatus(`✅ ${response.data.message}`);
 
             // Reset form

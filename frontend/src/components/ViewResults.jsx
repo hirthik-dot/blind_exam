@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 
 const ViewResults = () => {
     const [results, setResults] = useState([]);
@@ -14,7 +14,7 @@ const ViewResults = () => {
     const fetchResults = async () => {
         try {
             // New endpoint for recent results
-            const response = await axios.get('http://localhost:5000/api/admin/recent_results');
+            const response = await api.get('/api/admin/recent_results');
             setResults(response.data.results || []);
             setLoading(false);
         } catch (err) {

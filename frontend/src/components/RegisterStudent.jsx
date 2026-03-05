@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import Webcam from 'react-webcam';
-import axios from 'axios';
+import api from '../api/axios';
 
 const RegisterStudent = () => {
     const [studentId, setStudentId] = useState('');
@@ -26,7 +26,7 @@ const RegisterStudent = () => {
             const formData = new FormData();
             formData.append('image', blob, 'face.jpg');
 
-            const response = await axios.post('http://localhost:5000/api/admin/extract_embedding', formData, {
+            const response = await api.post('/api/admin/extract_embedding', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
 
@@ -55,7 +55,7 @@ const RegisterStudent = () => {
         setStatus('Registering student...');
 
         try {
-            const response = await axios.post('http://localhost:5000/api/admin/register_student', {
+            const response = await api.post('/api/admin/register_student', {
                 student_id: studentId,
                 name: name,
                 email: email,

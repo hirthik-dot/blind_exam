@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api/axios';
 import Layout from '../components/Layout';
 
 const StudentExam = () => {
@@ -56,7 +56,7 @@ const StudentExam = () => {
         const fetchExamData = async () => {
             try {
                 setStatus('Fetching exam data...');
-                const listRes = await axios.get(`http://localhost:5000/api/exam/list?student_id=${student.student_id}`);
+                const listRes = await api.get(`/api/exam/list?student_id=${student.student_id}`);
                 const exams = listRes.data.exams;
 
                 if (!exams || exams.length === 0) {
@@ -65,7 +65,7 @@ const StudentExam = () => {
                 }
 
                 const exam = exams[0];
-                const qRes = await axios.get(`http://localhost:5000/api/exam/${exam.exam_id}/questions`);
+                const qRes = await api.get(`/api/exam/${exam.exam_id}/questions`);
                 const qs = qRes.data.questions;
 
                 if (!qs || qs.length === 0) {
@@ -136,7 +136,7 @@ const StudentExam = () => {
             };
             console.log("Submitting Payload:", payload);
 
-            await axios.post('http://localhost:5000/api/exam/submit_answer_text', payload);
+            await api.post('/api/exam/submit_answer_text', payload);
 
             // Move to next question
             startQuestion(currentQuestionIndex + 1);
@@ -158,7 +158,7 @@ const StudentExam = () => {
         formData.append('audio', audioBlob, 'answer.wav');
 
         try {
-            const res = await axios.post('http://localhost:5000/api/exam/transcribe', formData);
+            const res = await api.post('/api/exam/transcribe', formData);
             if (res.data.success) {
                 const text = res.data.text;
                 setTranscribedAnswer(text);
@@ -201,12 +201,12 @@ const StudentExam = () => {
         setStatus(`Question ${index + 1}: Reading...`);
 
         // Fetch audio for question
-        const audioUrl = `http://localhost:5000/api/exam/get_question/${question.exam_id}/${question.question_number}`;
+        const audioUrl = `${api.defaults.baseURL}/api/exam/get_question/${question.exam_id}/${question.question_number}`;
 
         // We need to fetch the question details first to ensure audio is generated
-        axios.get(audioUrl).then(res => {
+        api.get(`/api/exam/get_question/${question.exam_id}/${question.question_number}`).then(res => {
             // Append timestamp to prevent caching old/empty files
-            const serverAudioUrl = `http://localhost:5000${res.data.audio_url}?t=${new Date().getTime()}`;
+            const serverAudioUrl = `${api.defaults.baseURL}${res.data.audio_url}?t=${new Date().getTime()}`;
             audioRef.current.src = serverAudioUrl;
 
             // Explicitly handle loading error
@@ -388,7 +388,7 @@ const StudentExam = () => {
                 formData.append('audio', blob, 'command.wav');
 
                 try {
-                    const res = await axios.post('http://localhost:5000/api/exam/transcribe', formData);
+                    const res = await api.post('/api/exam/transcribe', formData);
                     if (res.data.success) {
                         const transcript = res.data.text.toLowerCase().trim().replace(/[.,!?;:]/g, '');
                         console.log("Whisper Command:", transcript);

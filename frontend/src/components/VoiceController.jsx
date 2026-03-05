@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { playAudio, startRecording, stopRecording } from '../utils/audio';
 import { getExamQuestion, submitAnswer } from '../utils/api';
+import api from '../api/axios';
 
 const STATES = {
     IDLE: 'IDLE',
@@ -62,8 +63,8 @@ const VoiceController = ({ examId, studentId }) => {
             const res = await getExamQuestion(examId, currentQ);
             setQuestionData(res.data);
 
-            console.log("playing audio:", "http://localhost:5000" + res.data.audio_url);
-            await playAudio("http://localhost:5000" + res.data.audio_url);
+            console.log("playing audio:", api.defaults.baseURL + res.data.audio_url);
+            await playAudio(api.defaults.baseURL + res.data.audio_url);
 
             // Auto-transition to listening
             setState(STATES.WAITING_FOR_ANSWER);

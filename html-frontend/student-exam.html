@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Student Voice Exam - Voice Exam System">
+    <title>Voice Exam - Voice Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes recording-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); } }
+        .recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
+        @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .spin-slow { animation: spin-slow 3s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+                🎓 Voice Exam
+            </a>
+            <div id="studentInfo" class="text-gray-400 text-sm"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto text-center space-y-8 min-h-[calc(100vh-73px)] flex flex-col justify-center p-4 sm:p-8">
+
+        <!-- State Indicator -->
+        <div id="stateIcon" class="text-8xl mb-2 transition-all duration-500">🎙️</div>
+
+        <!-- Title -->
+        <h2 id="stateTitle" class="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent">
+            Loading Exam...
+        </h2>
+
+        <!-- Status Box -->
+        <div class="bg-gray-900/80 backdrop-blur-lg p-8 sm:p-10 rounded-2xl min-h-[250px] flex flex-col items-center justify-center shadow-2xl border border-gray-800">
+            <p id="statusText" class="text-2xl sm:text-3xl text-gray-300 leading-relaxed font-mono text-center">
+                Initializing...
+            </p>
+            <!-- Transcribed Answer Display -->
+            <div id="transcribedBox" class="hidden mt-8 p-6 bg-gray-800/50 rounded-2xl w-full border border-gray-700/50">
+                <h3 class="text-sm text-gray-500 mb-2 uppercase font-bold tracking-wide">Transcribed Text</h3>
+                <p id="transcribedText" class="text-xl text-white italic"></p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div id="controls" class="flex justify-center flex-wrap gap-4 mt-8"></div>
+
+        <!-- System Status Bar -->
+        <div class="text-gray-600 text-xs mt-8 font-mono bg-gray-900/40 py-2 px-4 rounded-full inline-block">
+            State: <span id="debugState">INIT</span> | Question: <span id="debugQ">0</span>/<span id="debugTotal">0</span>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // --- State ---
+        let student = null;
+        let gameState = 'INIT';
+        let examData = null;
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let currentQuestion = null;
+        let transcribedAnswer = '';
+        const audioEl = new Audio();
+        let mediaRecorderRef = null;
+        let chunksRef = [];
+        let recognitionRef = null;
+
+        // --- Load Student ---
+        function init() {
+            try {
+                const saved = localStorage.getItem('student');
+                if (saved) student = JSON.parse(saved);
+            } catch (e) {
+                console.error('Session load error', e);
+            }
+
+            if (!student) {
+                window.location.href = 'student-login.html';
+                return;
+            }
+
+            document.getElementById('studentInfo').textContent = `Student: ${student.name} (${student.student_id})`;
+            fetchExamData();
+        }
+
+        // --- TTS ---
+        function speak(text, onEnd) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (onEnd) utterance.onend = onEnd;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.error('TTS not supported');
+                if (onEnd) onEnd();
+            }
+        }
+
+        // --- UI Update ---
+        function updateUI() {
+            const icon = document.getElementById('stateIcon');
+            const title = document.getElementById('stateTitle');
+            const status = document.getElementById('statusText');
+            const controls = document.getElementById('controls');
+            const transcribedBox = document.getElementById('transcribedBox');
+
+            document.getElementById('debugState').textContent = gameState;
+            document.getElementById('debugQ').textContent = currentQuestionIndex + 1;
+            document.getElementById('debugTotal').textContent = questions.length;
+
+            // Reset
+            icon.className = 'text-8xl mb-2 transition-all duration-500';
+            controls.innerHTML = '';
+            transcribedBox.classList.add('hidden');
+
+            switch (gameState) {
+                case 'INIT':
+                    icon.textContent = '🎙️';
+                    icon.classList.add('spin-slow');
+                    title.textContent = 'Loading Exam...';
+                    break;
+                case 'READY':
+                    icon.textContent = '🟢';
+                    icon.classList.add('bounce-slow');
+                    title.textContent = 'Exam Ready';
+                    controls.innerHTML = `
+                        <button onclick="handleStartExam()" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-5 px-12 rounded-full text-2xl shadow-lg shadow-green-500/30 transform hover:scale-105 transition-all">
+                            ▶ START EXAM
+                        </button>
+                    `;
+                    break;
+                case 'INSTRUCTIONS':
+                    icon.textContent = '📋';
+                    title.textContent = 'Instructions';
+                    controls.innerHTML = `
+                        <button onclick="startQuestion(0)" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-xl text-xl bounce-slow shadow-lg shadow-blue-500/25">
+                            Start Now (Skip Voice)
+                        </button>
+                    `;
+                    break;
+                case 'QUESTION_READING':
+                    icon.textContent = '🔊';
+                    title.textContent = `Question ${currentQuestionIndex + 1}`;
+                    break;
+                case 'ANSWER_RECORDING':
+                    icon.textContent = '🔴';
+                    icon.classList.add('recording-pulse');
+                    title.textContent = 'Recording Answer...';
+                    break;
+                case 'ANSWER_PROCESSING':
+                    icon.textContent = '⏳';
+                    icon.classList.add('spin-slow');
+                    title.textContent = 'Processing...';
+                    break;
+                case 'ANSWER_CONFIRMATION':
+                    icon.textContent = '✅';
+                    title.textContent = 'Confirm Answer';
+                    if (transcribedAnswer) {
+                        transcribedBox.classList.remove('hidden');
+                        document.getElementById('transcribedText').textContent = `"${transcribedAnswer}"`;
+                    }
+                    controls.innerHTML = `
+                        <button onclick="submitFinalAnswer(transcribedAnswer)" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg shadow-green-500/25">
+                            ✓ Submit
+                        </button>
+                        <button onclick="playBeepAndRecord()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 px-8 rounded-xl text-xl">
+                            🔄 Repeat
+                        </button>
+                    `;
+                    break;
+                case 'SUBMITTING':
+                    icon.textContent = '📤';
+                    icon.classList.add('spin-slow');
+                    title.textContent = 'Submitting...';
+                    break;
+                case 'COMPLETED':
+                    icon.textContent = '🎉';
+                    icon.classList.add('bounce-slow');
+                    title.textContent = 'Exam Finished!';
+                    break;
+            }
+        }
+
+        function setStatus(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+
+        function setState(state) {
+            gameState = state;
+            updateUI();
+        }
+
+        // --- 1. Fetch Exam ---
+        async function fetchExamData() {
+            try {
+                setStatus('Fetching exam data...');
+                const listRes = await fetch(`${API_BASE}/api/exam/list?student_id=${student.student_id}`);
+                const listData = await listRes.json();
+                const exams = listData.exams;
+
+                if (!exams || exams.length === 0) {
+                    setStatus('No exams available.');
+                    return;
+                }
+
+                const exam = exams[0];
+                const qRes = await fetch(`${API_BASE}/api/exam/${exam.exam_id}/questions`);
+                const qData = await qRes.json();
+                const qs = qData.questions;
+
+                if (!qs || qs.length === 0) {
+                    setStatus('Exam has no questions.');
+                    return;
+                }
+
+                examData = exam;
+                questions = qs;
+                setState('READY');
+                setStatus('Exam loaded. Click Start to begin.');
+            } catch (error) {
+                setStatus(`Error: ${error.message}`);
+            }
+        }
+
+        // --- 2. Instructions ---
+        function startInstructions() {
+            setState('INSTRUCTIONS');
+            const text = `Welcome to ${examData.title}. There are ${questions.length} questions. ${examData.instructions}. Say "Start" to begin.`;
+            setStatus('Reading Instructions...');
+
+            speak(text, () => {
+                listenForCommandViaWhisper(['start', 'repeat'], (cmd) => {
+                    if (cmd === 'start') {
+                        startQuestion(0);
+                    } else {
+                        startInstructions();
+                    }
+                });
+            });
+        }
+
+        function handleStartExam() {
+            // Unlock AudioContext
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+            ctx.resume();
+            startInstructions();
+        }
+
+        // --- 3. Question Phase ---
+        function startQuestion(index) {
+            if (index >= questions.length) {
+                finishExam();
+                return;
+            }
+
+            setState('QUESTION_READING');
+            currentQuestionIndex = index;
+            const question = questions[index];
+            currentQuestion = question;
+            setStatus(`Question ${index + 1}: Reading...`);
+
+            // Fetch question to get audio URL
+            fetch(`${API_BASE}/api/exam/get_question/${question.exam_id}/${question.question_number}`)
+                .then(res => res.json())
+                .then(data => {
+                    const serverAudioUrl = `${API_BASE}${data.audio_url}?t=${new Date().getTime()}`;
+                    audioEl.src = serverAudioUrl;
+
+                    audioEl.onerror = () => {
+                        console.error('Audio failed to load');
+                        speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
+                            playBeepAndRecord();
+                        });
+                    };
+
+                    audioEl.play().catch(e => {
+                        console.error('Play error', e);
+                        speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
+                            playBeepAndRecord();
+                        });
+                    });
+
+                    audioEl.onended = () => {
+                        speak('Please speak your answer after the beep.', () => {
+                            playBeepAndRecord();
+                        });
+                    };
+                })
+                .catch(err => {
+                    speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
+                        playBeepAndRecord();
+                    });
+                });
+        }
+
+        // --- 4. Recording ---
+        function playBeepAndRecord() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            osc.connect(ctx.destination);
+            osc.frequency.setValueAtTime(800, ctx.currentTime);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.2);
+
+            setTimeout(() => { startRecording(); }, 300);
+        }
+
+        async function startRecording() {
+            setState('ANSWER_RECORDING');
+            setStatus('Listening... (Speak now for 10s)');
+            transcribedAnswer = '';
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorderRef = new MediaRecorder(stream);
+                chunksRef = [];
+
+                mediaRecorderRef.ondataavailable = (e) => {
+                    if (e.data.size > 0) chunksRef.push(e.data);
+                };
+
+                mediaRecorderRef.onstop = async () => {
+                    const blob = new Blob(chunksRef, { type: 'audio/wav' });
+                    processAnswer(blob);
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorderRef.start();
+
+                // Record for 10 seconds
+                setTimeout(() => {
+                    if (mediaRecorderRef && mediaRecorderRef.state === 'recording') {
+                        mediaRecorderRef.stop();
+                    }
+                }, 10000);
+
+            } catch (err) {
+                console.error('Mic error:', err);
+                setStatus('Microphone access denied.');
+                speak('Microphone error. Please allow access.', () => startQuestion(currentQuestionIndex));
+            }
+        }
+
+        // --- 5. Processing & Confirmation ---
+        async function processAnswer(audioBlob) {
+            setState('ANSWER_PROCESSING');
+            setStatus('Processing answer...');
+
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'answer.wav');
+
+            try {
+                const res = await fetch(`${API_BASE}/api/exam/transcribe`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    transcribedAnswer = data.text;
+                    confirmAnswer(data.text);
+                } else {
+                    speak("I didn't catch that. Let's try again.", () => playBeepAndRecord());
+                }
+            } catch (err) {
+                speak("Error processing audio. Let's try again.", () => playBeepAndRecord());
+            }
+        }
+
+        function confirmAnswer(text) {
+            setState('ANSWER_CONFIRMATION');
+            setStatus(`You said: "${text}"`);
+
+            speak(`You said: ${text}. Say Submit to continue, or Repeat to record again.`, () => {
+                listenForCommandViaWhisper(['submit', 'repeat', 'next', 'continue'], (cmd) => {
+                    if (cmd === 'submit' || cmd === 'next' || cmd === 'continue') {
+                        setTimeout(() => {
+                            console.log('Voice submitting:', text);
+                            submitFinalAnswer(text);
+                        }, 200);
+                    } else {
+                        playBeepAndRecord();
+                    }
+                });
+            });
+        }
+
+        // --- 6. Submit ---
+        async function submitFinalAnswer(text) {
+            setState('SUBMITTING');
+            setStatus('Submitting...');
+
+            try {
+                if (!student) {
+                    console.error('Student session missing!');
+                    speak('Session expired. Please login again.', () => { window.location.href = 'student-login.html'; });
+                    return;
+                }
+
+                let questionToSubmit = currentQuestion;
+                if (!questionToSubmit && questions && questions[currentQuestionIndex]) {
+                    console.warn('Recovering state from index:', currentQuestionIndex);
+                    questionToSubmit = questions[currentQuestionIndex];
+                    currentQuestion = questionToSubmit;
+                }
+
+                if (!questionToSubmit) {
+                    console.error('Invalid state: No current question');
+                    speak('Error. Exam state lost. Reloading question.', () => startQuestion(currentQuestionIndex));
+                    return;
+                }
+
+                const payload = {
+                    exam_id: examData.exam_id,
+                    student_id: student.student_id,
+                    question_number: questionToSubmit.question_number,
+                    answer_text: text || ''
+                };
+                console.log('Submitting Payload:', payload);
+
+                await fetch(`${API_BASE}/api/exam/submit_answer_text`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                startQuestion(currentQuestionIndex + 1);
+
+            } catch (err) {
+                console.error('Submit Error:', err);
+                setStatus(`Submit Error: ${err.message}. Retrying...`);
+                speak(`Error submitting: ${err.message}. Trying again.`, () => confirmAnswer(text));
+            }
+        }
+
+        // --- 7. Completion ---
+        function finishExam() {
+            setState('COMPLETED');
+            setStatus('Exam Completed!');
+            speak('Exam completed. Thank you. Redirecting to home.', () => {
+                setTimeout(() => { window.location.href = 'index.html'; }, 3000);
+            });
+        }
+
+        // --- Voice Command Listener (Whisper Fallback) ---
+        function listenForCommandViaWhisper(commands, callback) {
+            setStatus(`🎤 Listening... Say "${commands.join('" or "')}"`)
+
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    const mediaRecorder = new MediaRecorder(stream);
+                    const chunks = [];
+
+                    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+
+                    mediaRecorder.onstop = async () => {
+                        const blob = new Blob(chunks, { type: 'audio/wav' });
+                        setStatus('Processing command...');
+
+                        const formData = new FormData();
+                        formData.append('audio', blob, 'command.wav');
+
+                        try {
+                            const res = await fetch(`${API_BASE}/api/exam/transcribe`, {
+                                method: 'POST',
+                                body: formData
+                            });
+                            const data = await res.json();
+
+                            if (data.success) {
+                                const transcript = data.text.toLowerCase().trim().replace(/[.,!?;:]/g, '');
+                                console.log('Whisper Command:', transcript);
+                                setStatus(`Heard: "${transcript}"`);
+
+                                const matched = commands.find(c => transcript.includes(c));
+
+                                if (matched) {
+                                    console.log('Matched command:', matched);
+                                    callback(matched);
+                                } else {
+                                    if (transcript.length < 2) {
+                                        speak("I didn't hear anything. Please say " + commands.join(' or '), () => {
+                                            listenForCommandViaWhisper(commands, callback);
+                                        });
+                                    } else {
+                                        speak('I heard ' + transcript + '. Please say ' + commands.join(' or '), () => {
+                                            listenForCommandViaWhisper(commands, callback);
+                                        });
+                                    }
+                                }
+                            }
+                        } catch (err) {
+                            console.error('Whisper error:', err);
+                            speak('Error processing command. Trying again.', () => listenForCommandViaWhisper(commands, callback));
+                        }
+
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    setTimeout(() => {
+                        if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+                    }, 3000);
+                })
+                .catch(err => {
+                    console.error('Mic error fallback:', err);
+                    setStatus('Microphone error.');
+                });
+        }
+
+        // --- Cleanup on leave ---
+        window.addEventListener('beforeunload', () => {
+            window.speechSynthesis.cancel();
+            if (audioEl) audioEl.pause();
+            if (recognitionRef) recognitionRef.abort();
+        });
+
+        // --- Init ---
+        init();
+    </script>
+
+</body>
+</html>

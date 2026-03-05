@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Voice Exam Page - Voice Exam System">
+    <title>Voice Exam - Voice Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes recording-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.08); box-shadow: 0 0 0 25px rgba(239, 68, 68, 0); } }
+        .recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+                🎓 Voice Exam
+            </a>
+            <a href="index.html" class="text-gray-400 hover:text-white transition-colors text-sm">← Home</a>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-73px)] text-center p-8">
+
+        <h1 id="stateTitle" class="text-5xl sm:text-6xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent mb-8">IDLE</h1>
+
+        <!-- Question Display -->
+        <div id="questionBox" class="hidden text-2xl text-white text-center p-8 bg-gray-900/80 backdrop-blur-lg rounded-2xl max-w-2xl border border-gray-800 shadow-2xl mb-8">
+            <p class="text-gray-500 mb-2 text-sm uppercase tracking-wide">Question <span id="questionNum">1</span></p>
+            <p id="questionText" class="mt-4 text-3xl leading-relaxed"></p>
+        </div>
+
+        <!-- Start Button -->
+        <div id="startBtn" class="mb-8">
+            <button onclick="startExam()" class="bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black px-12 py-6 text-2xl font-bold rounded-full transition-all transform hover:scale-105 shadow-lg shadow-yellow-500/30">
+                ▶ START VOICE EXAM
+            </button>
+        </div>
+
+        <!-- Listening Indicator -->
+        <div id="listeningIndicator" class="hidden mb-8">
+            <div class="recording-pulse w-48 h-48 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
+                <span class="text-white text-2xl font-bold">LISTENING...</span>
+            </div>
+        </div>
+
+        <!-- Confirm Answer -->
+        <div id="confirmBox" class="hidden mt-8 p-6 bg-green-900/50 rounded-2xl max-w-2xl border border-green-500/30 mb-8">
+            <h3 class="text-xl text-green-300 mb-2">You said:</h3>
+            <p id="confirmText" class="text-white text-lg italic"></p>
+            <p class="text-gray-400 mt-4 text-sm">Proceeding to next question...</p>
+        </div>
+
+        <!-- Finished -->
+        <div id="finishedBox" class="hidden text-center mb-8">
+            <h2 class="text-5xl text-green-400 mb-4 font-bold">🎉 Exam Complete!</h2>
+            <p class="text-gray-300 text-xl">Thank you for participating.</p>
+            <a href="index.html" class="inline-block mt-6 bg-gradient-to-r from-yellow-400 to-amber-500 text-black font-bold py-3 px-8 rounded-full text-lg">
+                Return Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // Hardcoded exam ID for demo
+        const examId = 'EXAM001';
+        const studentId = 'GUEST';
+
+        let currentQ = 1;
+        let questionData = null;
+        let transcribedText = '';
+        let mediaRecorderRef = null;
+        let audioChunksRef = [];
+
+        function startExam() {
+            document.getElementById('startBtn').classList.add('hidden');
+            document.getElementById('stateTitle').textContent = 'INSTRUCTIONS';
+
+            // Play instructions (simulated)
+            setTimeout(() => {
+                fetchAndReadQuestion();
+            }, 2000);
+        }
+
+        async function fetchAndReadQuestion() {
+            try {
+                document.getElementById('stateTitle').textContent = 'QUESTION READ';
+                document.getElementById('listeningIndicator').classList.add('hidden');
+                document.getElementById('confirmBox').classList.add('hidden');
+
+                const res = await fetch(`${API_BASE}/api/exam/get_question/${examId}/${currentQ}`);
+
+                if (res.status === 404) {
+                    showFinished();
+                    return;
+                }
+
+                const data = await res.json();
+                questionData = data;
+
+                document.getElementById('questionBox').classList.remove('hidden');
+                document.getElementById('questionNum').textContent = currentQ;
+                document.getElementById('questionText').textContent = data.question?.question_text || data.question_text || 'Loading...';
+
+                // Play audio
+                const audioUrl = `${API_BASE}${data.audio_url}?t=${Date.now()}`;
+                const audio = new Audio(audioUrl);
+                audio.onended = () => startListening();
+                audio.onerror = () => startListening();
+                audio.play().catch(() => startListening());
+
+            } catch (err) {
+                console.error('Failed to load question', err);
+                if (err.message.includes('404')) {
+                    showFinished();
+                } else {
+                    startListening();
+                }
+            }
+        }
+
+        async function startListening() {
+            document.getElementById('stateTitle').textContent = 'WAITING FOR ANSWER';
+            document.getElementById('listeningIndicator').classList.remove('hidden');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const mediaRecorder = new MediaRecorder(stream);
+                const chunks = [];
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) chunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(chunks, { type: 'audio/wav' });
+                    const audioFile = new File([audioBlob], 'recording.wav', { type: 'audio/wav' });
+
+                    document.getElementById('listeningIndicator').classList.add('hidden');
+                    document.getElementById('stateTitle').textContent = 'SUBMITTING...';
+
+                    const formData = new FormData();
+                    formData.append('audio', audioFile);
+                    formData.append('exam_id', examId);
+                    formData.append('student_id', studentId);
+                    formData.append('question_number', currentQ);
+
+                    try {
+                        const res = await fetch(`${API_BASE}/api/exam/submit_answer`, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await res.json();
+                        transcribedText = data.transcribed_text || '';
+
+                        document.getElementById('stateTitle').textContent = 'CONFIRM ANSWER';
+                        document.getElementById('confirmBox').classList.remove('hidden');
+                        document.getElementById('confirmText').textContent = `"${transcribedText}"`;
+
+                        // Auto advance
+                        setTimeout(() => {
+                            currentQ++;
+                            fetchAndReadQuestion();
+                        }, 5000);
+
+                    } catch (e) {
+                        console.error('Submission failed', e);
+                    }
+
+                    stream.getTracks().forEach(t => t.stop());
+                };
+
+                mediaRecorder.start();
+                // 10 second recording
+                setTimeout(() => {
+                    if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+                }, 10000);
+
+            } catch (err) {
+                console.error('Mic error', err);
+            }
+        }
+
+        function showFinished() {
+            document.getElementById('stateTitle').textContent = 'FINISHED';
+            document.getElementById('questionBox').classList.add('hidden');
+            document.getElementById('listeningIndicator').classList.add('hidden');
+            document.getElementById('confirmBox').classList.add('hidden');
+            document.getElementById('finishedBox').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>

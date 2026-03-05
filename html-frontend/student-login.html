@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Student Login - Voice Exam System">
+    <title>Student Login - Voice Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        .input-glow:focus { box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3); }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        .scan-line { animation: scan 2s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+                🎓 Voice Exam System
+            </a>
+            <a href="index.html" class="text-gray-400 hover:text-white transition-colors text-sm flex items-center gap-2">
+                ← Back to Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex items-center justify-center min-h-[calc(100vh-73px)] p-4">
+        <div class="max-w-2xl w-full">
+            <div class="bg-gray-900/80 backdrop-blur-lg p-8 sm:p-10 rounded-2xl shadow-2xl border border-gray-800 fade-in-up">
+                <h1 class="text-3xl font-bold text-center mb-2">
+                    <span class="bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent">🎓 Student Face Login</span>
+                </h1>
+                <p class="text-gray-500 text-center mb-8 text-sm">Verify your identity with face recognition</p>
+
+                <!-- Step 1: Student ID -->
+                <div id="step1" class="space-y-6">
+                    <div>
+                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Student ID</label>
+                        <input
+                            type="text"
+                            id="studentId"
+                            class="w-full px-4 py-3.5 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600 text-lg"
+                            placeholder="Enter your Student ID"
+                            required
+                        />
+                    </div>
+                    <button
+                        onclick="showCamera()"
+                        id="continueBtn"
+                        disabled
+                        class="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black font-bold py-3.5 px-6 rounded-xl text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-yellow-500/20"
+                    >
+                        Continue to Face Verification
+                    </button>
+                </div>
+
+                <!-- Step 2: Camera -->
+                <div id="step2" class="hidden space-y-6">
+                    <div class="relative overflow-hidden rounded-xl border border-gray-700 bg-gray-800">
+                        <video id="webcam" autoplay playsinline class="w-full rounded-xl"></video>
+                        <canvas id="canvas" class="hidden"></canvas>
+                        <!-- Scan overlay -->
+                        <div class="absolute inset-0 pointer-events-none">
+                            <div class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-green-400 to-transparent opacity-60 scan-line"></div>
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-black/60 text-green-400 px-3 py-1 rounded-full text-xs font-mono">
+                            📷 Camera Active
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button onclick="hideCamera()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3.5 px-6 rounded-xl transition-all">
+                            ← Back
+                        </button>
+                        <button onclick="handleFaceLogin()" id="verifyBtn" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-green-500/20">
+                            ✓ Verify Face
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div id="statusBox" class="hidden mt-6 p-4 rounded-xl text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let webcamStream = null;
+
+        // Clear any previous session
+        localStorage.removeItem('student');
+
+        // Enable continue button when input has value
+        document.getElementById('studentId').addEventListener('input', (e) => {
+            document.getElementById('continueBtn').disabled = !e.target.value.trim();
+        });
+
+        // TTS helper
+        function speak(text, onEnd) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (onEnd) utterance.onend = onEnd;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                if (onEnd) onEnd();
+            }
+        }
+
+        function showCamera() {
+            if (!document.getElementById('studentId').value.trim()) return;
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+
+            const video = document.getElementById('webcam');
+            navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
+                .then(stream => {
+                    webcamStream = stream;
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    showStatus('❌ Camera access denied. Please allow camera permissions.', 'error');
+                    console.error('Webcam error:', err);
+                });
+        }
+
+        function hideCamera() {
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+        }
+
+        async function handleFaceLogin() {
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+            showStatus('Verifying face...', 'info');
+
+            try {
+                const video = document.getElementById('webcam');
+                const canvas = document.getElementById('canvas');
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg'));
+                const studentId = document.getElementById('studentId').value;
+
+                const formData = new FormData();
+                formData.append('image', blob, 'face.jpg');
+                formData.append('student_id', studentId);
+
+                const response = await fetch(`${API_BASE}/api/student/face_login`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('✅ Face verified! Login successful.', 'success');
+                    localStorage.setItem('student', JSON.stringify(data.student));
+
+                    speak(`Welcome, ${data.student.name}. Loading exam.`, () => {
+                        window.location.href = 'student-exam.html';
+                    });
+
+                    // Fallback redirect if TTS takes too long
+                    setTimeout(() => {
+                        window.location.href = 'student-exam.html';
+                    }, 5000);
+                } else {
+                    showStatus(`❌ ${data.error || 'Login failed'}`, 'error');
+                    speak('Face not recognized. Please try again.');
+                }
+            } catch (err) {
+                showStatus(`❌ Error: ${err.message}`, 'error');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = '✓ Verify Face';
+            }
+        }
+
+        function showStatus(message, type) {
+            const el = document.getElementById('statusBox');
+            el.classList.remove('hidden');
+            if (type === 'success') {
+                el.className = 'mt-6 p-4 rounded-xl text-sm bg-green-900/50 text-green-300 border border-green-500/50';
+            } else if (type === 'error') {
+                el.className = 'mt-6 p-4 rounded-xl text-sm bg-red-900/50 text-red-300 border border-red-500/50';
+            } else {
+                el.className = 'mt-6 p-4 rounded-xl text-sm bg-blue-900/50 text-blue-300 border border-blue-500/50';
+            }
+            el.textContent = message;
+        }
+    </script>
+
+</body>
+</html>

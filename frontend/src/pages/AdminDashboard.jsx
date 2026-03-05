@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api/axios';
 import Layout from '../components/Layout';
 import RegisterStudent from '../components/RegisterStudent';
 import CreateExam from '../components/CreateExam';
@@ -19,7 +19,7 @@ const AdminDashboard = ({ admin }) => {
     const handleAssign = async () => {
         try {
             setAssignStatus('Assigning...');
-            await axios.post('http://localhost:5000/api/admin/assign_exam', {
+            await api.post('/api/admin/assign_exam', {
                 student_id: assignStudentId,
                 exam_id: assignExamId
             });
@@ -37,7 +37,7 @@ const AdminDashboard = ({ admin }) => {
 
     const fetchStats = async () => {
         try {
-            const response = await axios.get('http://localhost:5000/api/admin/stats');
+            const response = await api.get('/api/admin/stats');
             setStats(response.data);
         } catch (error) {
             console.error('Error fetching stats:', error);

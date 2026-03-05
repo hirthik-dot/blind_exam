@@ -1,22 +1,20 @@
-import axios from 'axios';
-
-const API_BASE = 'http://localhost:5000/api';
+import api from '../api/axios';
 
 export const loginAdmin = (credentials) =>
-    axios.post(`${API_BASE}/admin/login`, credentials);
+    api.post('/api/admin/login', credentials);
 
 export const loginStudent = (formData) =>
-    axios.post(`${API_BASE}/student/face_login`, formData, {
+    api.post('/api/student/face_login', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
 
 export const getExamQuestion = (examId, qNum) =>
-    axios.get(`${API_BASE}/exam/get_question/${examId}/${qNum}`);
+    api.get(`/api/exam/get_question/${examId}/${qNum}`);
 
 export const submitAnswer = (formData) =>
-    axios.post(`${API_BASE}/exam/submit_answer`, formData, {
+    api.post('/api/exam/submit_answer', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
 
 export const getAvailableExams = () =>
-    axios.get(`${API_BASE}/student/exams`);
+    api.get('/api/student/exams');

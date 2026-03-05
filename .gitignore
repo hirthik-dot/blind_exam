@@ -3,4 +3,9 @@ backend/venv/
 __pycache__/
 *.pyc
 .env
+.env.*
+*.local
 node_modules/
+dist/
+dist-ssr/
+*.log

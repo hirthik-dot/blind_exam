@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Webcam from 'react-webcam';
-import axios from 'axios';
+import api from '../api/axios';
 import Layout from '../components/Layout';
 
 const StudentLogin = () => {
@@ -41,7 +41,7 @@ const StudentLogin = () => {
             formData.append('image', blob, 'face.jpg');
             formData.append('student_id', studentId);
 
-            const response = await axios.post('http://localhost:5000/api/student/face_login', formData, {
+            const response = await api.post('/api/student/face_login', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
 
