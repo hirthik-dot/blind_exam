@@ -12,9 +12,9 @@ class Database:
             Database.db = Database.client[Config.DB_NAME]
             # Verify connection
             Database.client.admin.command('ping')
-            print(f"✅ Connected to MongoDB: {Config.DB_NAME}")
+            print(f"[OK] Connected to MongoDB: {Config.DB_NAME}")
         except Exception as e:
-            print(f"❌ MongoDB Connection Error: {e}")
+            print(f"[ERROR] MongoDB Connection Error: {e}")
     
     @staticmethod
     def get_collection(name):

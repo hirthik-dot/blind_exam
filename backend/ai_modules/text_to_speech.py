@@ -7,9 +7,9 @@ class TextToSpeech:
         try:
             # Initialize engine to check if it works
             engine = pyttsx3.init()
-            print("✅ pyttsx3 (SAPI5) initialized")
+            print("[OK] pyttsx3 (SAPI5) initialized")
         except Exception as e:
-            print(f"❌ pyttsx3 Init Error: {e}")
+            print(f"[ERROR] pyttsx3 Init Error: {e}")
     
     def speak(self, text, output_path):
         """Convert text to speech and save as audio file via SAPI5"""
@@ -37,11 +37,11 @@ class TextToSpeech:
             if os.path.exists(output_path) and os.path.getsize(output_path) > 0:
                 return output_path
             else:
-                print("❌ TTS: File creation failed or empty")
+                print("[ERROR] TTS: File creation failed or empty")
                 return None
                 
         except Exception as e:
-            print(f"❌ TTS Error: {e}")
+            print(f"[ERROR] TTS Error: {e}")
             return None
 
 # Global instance

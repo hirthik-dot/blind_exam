@@ -143,9 +143,18 @@ def create_exam():
         title = data.get('title')
         instructions = data.get('instructions')
         questions = data.get('questions', [])
+        duration_minutes = data.get('duration_minutes', 60)
         
         if not all([exam_id, title, instructions, questions]):
             return jsonify({"error": "Missing required fields"}), 400
+        
+        # Validate duration
+        try:
+            duration_minutes = int(duration_minutes)
+            if duration_minutes < 1:
+                duration_minutes = 60
+        except (ValueError, TypeError):
+            duration_minutes = 60
         
         # Check if exam already exists
         if get_exams().find_one({"exam_id": exam_id}):
@@ -155,7 +164,8 @@ def create_exam():
         exam_doc = {
             "exam_id": exam_id,
             "title": title,
-            "instructions": instructions
+            "instructions": instructions,
+            "duration_minutes": duration_minutes
         }
         get_exams().insert_one(exam_doc)
         

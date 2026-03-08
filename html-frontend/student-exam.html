@@ -6,76 +6,223 @@
     <meta name="description" content="Student Voice Exam - Voice Exam System">
     <title>Voice Exam - Voice Exam System</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+                    colors: {
+                        ios: {
+                            blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30',
+                            bg: '#F2F2F7', surface: '#FFFFFF', gray1: '#8E8E93', gray4: '#D1D1D6', gray6: '#F2F2F7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'Segoe UI', 'sans-serif'],
+                        mono: ['"SF Mono"', 'Monaco', 'Inconsolata', 'monospace']
+                    },
+                    boxShadow: {
+                        'ios': '0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04)',
+                    }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--ios-bg, #F2F2F7);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .ios-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 16px 32px rgba(0,0,0,0.04);
+        }
+        .ios-btn-primary {
+            background: #007AFF;
+            color: white;
+            border-radius: 9999px;
+            padding: 16px 32px;
+            font-weight: 700;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            cursor: pointer;
+        }
+        .ios-btn-primary:active { transform: scale(0.96); }
+        .ios-btn-primary:hover { filter: brightness(0.92); }
+        .ios-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .ios-btn-primary:focus-visible { outline: 3px solid #007AFF; outline-offset: 3px; }
+
+        .ios-btn-secondary {
+            background: #F2F2F7;
+            color: #007AFF;
+            border-radius: 9999px;
+            padding: 16px 32px;
+            font-weight: 700;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            cursor: pointer;
+        }
+        .ios-btn-secondary:active { transform: scale(0.96); }
+        .ios-btn-secondary:hover { filter: brightness(0.95); }
+        .ios-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .ios-btn-secondary:focus-visible { outline: 3px solid #007AFF; outline-offset: 3px; }
+
+        .ios-btn-warning {
+            background: #FFF3E0;
+            color: #FF9500;
+            border-radius: 9999px;
+            padding: 14px 24px;
+            font-weight: 700;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            cursor: pointer;
+        }
+        .ios-btn-warning:active { transform: scale(0.96); }
+        .ios-btn-warning:hover { filter: brightness(0.95); }
+        .ios-btn-warning:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .ios-btn-warning:focus-visible { outline: 3px solid #FF9500; outline-offset: 3px; }
+
+        .ios-btn-danger {
+            background: #FFE8E7;
+            color: #FF3B30;
+            border-radius: 9999px;
+            padding: 14px 24px;
+            font-weight: 700;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: none;
+            cursor: pointer;
+        }
+        .ios-btn-danger:active { transform: scale(0.96); }
+        .ios-btn-danger:hover { filter: brightness(0.95); }
+        .ios-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .ios-btn-danger:focus-visible { outline: 3px solid #FF3B30; outline-offset: 3px; }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
-        @keyframes recording-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); } }
-        .recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        @keyframes recording-pulse { 
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5); } 
+            50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 59, 48, 0); } 
+        }
+        .recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; color: #FF3B30 !important; }
+        
         @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
         .bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
+        
         @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .spin-slow { animation: spin-slow 3s linear infinite; }
+
+        /* Timer Styles */
+        .timer-display {
+            font-family: 'SF Mono', Monaco, Inconsolata, monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+        .timer-normal { color: #34C759; }
+        .timer-warning { color: #FF9500; animation: pulse-timer 1s ease-in-out infinite; }
+        .timer-danger { color: #FF3B30; animation: pulse-timer 0.5s ease-in-out infinite; }
+        .timer-paused { color: #007AFF; }
+        @keyframes pulse-timer { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Skipped Question Badge */
+        .skip-badge {
+            background: #FF9500;
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+<body class="min-h-screen text-gray-900 flex flex-col">
 
-    <!-- Navbar -->
-    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+    <!-- Navbar with Timer -->
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-[20px] border-b border-black/5 px-6 py-4 shadow-sm">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-                🎓 Voice Exam
+            <a href="index.html" class="text-xl font-bold flex items-center gap-2 text-gray-900" aria-label="Voice Exam Home">
+                <i data-lucide="book-open" class="text-ios-blue w-6 h-6"></i> Voice Exam
             </a>
-            <div id="studentInfo" class="text-gray-400 text-sm"></div>
+            <div class="flex items-center gap-4">
+                <!-- Countdown Timer -->
+                <div id="timerContainer" class="hidden flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full border border-black/5" role="timer" aria-live="polite" aria-label="Exam countdown timer">
+                    <i data-lucide="clock" class="w-4 h-4 text-ios-gray1"></i>
+                    <span id="timerDisplay" class="timer-display text-lg font-bold timer-normal">--:--</span>
+                    <span id="timerPausedBadge" class="hidden text-xs font-bold text-ios-blue bg-blue-50 px-2 py-0.5 rounded-full">PAUSED</span>
+                </div>
+                <div id="studentInfo" class="text-gray-500 font-medium text-sm bg-gray-100 px-3 py-1.5 rounded-full"></div>
+            </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-4xl mx-auto text-center space-y-8 min-h-[calc(100vh-73px)] flex flex-col justify-center p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto text-center space-y-8 min-h-[calc(100vh-73px)] flex flex-col justify-center p-4 sm:p-8 w-full">
 
         <!-- State Indicator -->
-        <div id="stateIcon" class="text-8xl mb-2 transition-all duration-500">🎙️</div>
+        <div id="stateIcon" class="flex justify-center mb-4 transition-all duration-500 drop-shadow-sm">
+            <i data-lucide="mic" class="w-20 h-20 text-ios-blue"></i>
+        </div>
 
         <!-- Title -->
-        <h2 id="stateTitle" class="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent">
+        <h2 id="stateTitle" class="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
             Loading Exam...
         </h2>
 
         <!-- Status Box -->
-        <div class="bg-gray-900/80 backdrop-blur-lg p-8 sm:p-10 rounded-2xl min-h-[250px] flex flex-col items-center justify-center shadow-2xl border border-gray-800">
-            <p id="statusText" class="text-2xl sm:text-3xl text-gray-300 leading-relaxed font-mono text-center">
+        <div class="ios-card p-8 sm:p-12 w-full mx-auto flex flex-col items-center justify-center min-h-[250px] border border-black/5">
+            <p id="statusText" class="text-xl sm:text-2xl text-gray-600 font-medium leading-relaxed max-w-2xl mx-auto">
                 Initializing...
             </p>
             <!-- Transcribed Answer Display -->
-            <div id="transcribedBox" class="hidden mt-8 p-6 bg-gray-800/50 rounded-2xl w-full border border-gray-700/50">
-                <h3 class="text-sm text-gray-500 mb-2 uppercase font-bold tracking-wide">Transcribed Text</h3>
-                <p id="transcribedText" class="text-xl text-white italic"></p>
+            <div id="transcribedBox" class="hidden mt-8 p-6 bg-[#F2F2F7] rounded-3xl w-full border border-black/5 max-w-2xl mx-auto relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-ios-blue"></div>
+                <h3 class="text-[11px] text-gray-500 mb-2.5 uppercase font-bold tracking-widest text-left pl-3">Transcribed Text</h3>
+                <p id="transcribedText" class="text-xl text-gray-900 font-medium italic text-left pl-3"></p>
             </div>
         </div>
 
         <!-- Controls -->
-        <div id="controls" class="flex justify-center flex-wrap gap-4 mt-8"></div>
+        <div id="controls" class="flex justify-center flex-wrap gap-3 mt-8"></div>
 
         <!-- System Status Bar -->
-        <div class="text-gray-600 text-xs mt-8 font-mono bg-gray-900/40 py-2 px-4 rounded-full inline-block">
-            State: <span id="debugState">INIT</span> | Question: <span id="debugQ">0</span>/<span id="debugTotal">0</span>
+        <div class="mt-12">
+            <div class="inline-flex items-center gap-4 text-gray-500 text-[11px] font-mono bg-white px-4 py-2 rounded-full shadow-sm border border-black/5 tracking-wider uppercase">
+                <span>State: <span id="debugState" class="font-bold text-gray-900">INIT</span></span>
+                <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                <span>Question: <span id="debugQ" class="font-bold text-ios-blue">0</span>/<span id="debugTotal" class="font-bold text-gray-900">0</span></span>
+                <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                <span>Skipped: <span id="debugSkipped" class="font-bold text-ios-orange">0</span></span>
+            </div>
         </div>
     </div>
 
     <script>
+        lucide.createIcons();
         const API_BASE = 'http://localhost:5000';
 
-        // --- State ---
+        // ========================
+        // STATE VARIABLES
+        // ========================
         let student = null;
         let gameState = 'INIT';
         let examData = null;
@@ -88,7 +235,25 @@
         let chunksRef = [];
         let recognitionRef = null;
 
-        // --- Load Student ---
+        // --- NEW: Feature State ---
+        let isProcessing = false;           // Duplicate prevention: blocks recording during Whisper
+        let answeredQuestions = new Set();   // Track answered question numbers (frontend)
+        let skippedQuestions = [];           // Track skipped question indices for return
+
+        // --- Timer State ---
+        let timerInterval = null;
+        let timerSeconds = 0;               // Remaining seconds
+        let timerPaused = false;
+        let timerPauseTimeout = null;
+        let alertsGiven = { 30: false, 10: false, 1: false };  // minute alerts
+
+        // --- Re-record timer fairness ---
+        let rerecordPauseStart = null;
+        const MAX_RERECORD_PAUSE_SECONDS = 30;
+
+        // ========================
+        // INIT
+        // ========================
         function init() {
             try {
                 const saved = localStorage.getItem('student');
@@ -102,14 +267,18 @@
                 return;
             }
 
-            document.getElementById('studentInfo').textContent = `Student: ${student.name} (${student.student_id})`;
+            document.getElementById('studentInfo').textContent = `${student.name} (${student.student_id})`;
             fetchExamData();
         }
 
-        // --- TTS ---
-        function speak(text, onEnd) {
+        // ========================
+        // TTS (Browser SpeechSynthesis)
+        // ========================
+        function speak(text, onEnd, cancelPrevious = true) {
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
+                if (cancelPrevious) {
+                    window.speechSynthesis.cancel();
+                }
                 const utterance = new SpeechSynthesisUtterance(text);
                 if (onEnd) utterance.onend = onEnd;
                 window.speechSynthesis.speak(utterance);
@@ -119,7 +288,136 @@
             }
         }
 
-        // --- UI Update ---
+        // ========================
+        // COUNTDOWN TIMER
+        // ========================
+        function startTimer(durationMinutes) {
+            timerSeconds = durationMinutes * 60;
+            alertsGiven = { 30: false, 10: false, 1: false };
+            
+            const timerContainer = document.getElementById('timerContainer');
+            timerContainer.classList.remove('hidden');
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (timerPaused) return; // Don't tick when paused
+
+                timerSeconds--;
+                updateTimerDisplay();
+
+                // Voice alerts at specific minutes remaining
+                const minutesLeft = Math.floor(timerSeconds / 60);
+                const secondsLeft = timerSeconds % 60;
+
+                if (minutesLeft === 30 && secondsLeft === 0 && !alertsGiven[30]) {
+                    alertsGiven[30] = true;
+                    speak('30 minutes remaining.', null, false);
+                }
+                if (minutesLeft === 10 && secondsLeft === 0 && !alertsGiven[10]) {
+                    alertsGiven[10] = true;
+                    speak('10 minutes remaining. Please finish soon.', null, false);
+                }
+                if (minutesLeft === 1 && secondsLeft === 0 && !alertsGiven[1]) {
+                    alertsGiven[1] = true;
+                    speak('1 minute remaining! Please submit your answer.', null, false);
+                }
+
+                // Auto-submit when timer hits 0
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    speak('Time is up. Your exam is being submitted automatically.', () => {
+                        autoSubmitExam();
+                    }, false); // Append the alert, then auto-submit!
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timerDisplay');
+            const mins = Math.floor(Math.max(0, timerSeconds) / 60);
+            const secs = Math.max(0, timerSeconds) % 60;
+            display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Color coding
+            display.className = 'timer-display text-lg font-bold ';
+            if (timerPaused) {
+                display.className += 'timer-paused';
+            } else if (timerSeconds <= 60) {
+                display.className += 'timer-danger';
+            } else if (timerSeconds <= 600) {
+                display.className += 'timer-warning';
+            } else {
+                display.className += 'timer-normal';
+            }
+        }
+
+        function pauseTimer(reason) {
+            if (timerPaused) return;
+            timerPaused = true;
+            rerecordPauseStart = Date.now();
+            document.getElementById('timerPausedBadge').classList.remove('hidden');
+            updateTimerDisplay();
+            speak('Timer paused.');
+
+            // Auto-resume after MAX_RERECORD_PAUSE_SECONDS
+            timerPauseTimeout = setTimeout(() => {
+                resumeTimer();
+            }, MAX_RERECORD_PAUSE_SECONDS * 1000);
+        }
+
+        function resumeTimer() {
+            if (!timerPaused) return;
+            timerPaused = false;
+            rerecordPauseStart = null;
+            document.getElementById('timerPausedBadge').classList.add('hidden');
+            if (timerPauseTimeout) {
+                clearTimeout(timerPauseTimeout);
+                timerPauseTimeout = null;
+            }
+            updateTimerDisplay();
+            speak('Timer resumed.');
+        }
+
+        async function autoSubmitExam() {
+            // If currently recording, stop and submit whatever we have
+            if (mediaRecorderRef && mediaRecorderRef.state === 'recording') {
+                mediaRecorderRef.stop();
+            }
+
+            // Submit any pending transcribed answer
+            if (transcribedAnswer && currentQuestion) {
+                await submitFinalAnswer(transcribedAnswer);
+            }
+
+            // Handle any remaining skipped questions - submit as empty
+            for (const skipIdx of skippedQuestions) {
+                const q = questions[skipIdx];
+                if (q && !answeredQuestions.has(q.question_number)) {
+                    try {
+                        await fetch(`${API_BASE}/api/exam/submit_answer_text`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                exam_id: examData.exam_id,
+                                student_id: student.student_id,
+                                question_number: q.question_number,
+                                answer_text: '[No answer - time expired]'
+                            })
+                        });
+                        answeredQuestions.add(q.question_number);
+                    } catch (e) {
+                        console.error('Auto-submit skipped question error:', e);
+                    }
+                }
+            }
+
+            finishExam();
+        }
+
+        // ========================
+        // UI UPDATE
+        // ========================
         function updateUI() {
             const icon = document.getElementById('stateIcon');
             const title = document.getElementById('stateTitle');
@@ -130,78 +428,119 @@
             document.getElementById('debugState').textContent = gameState;
             document.getElementById('debugQ').textContent = currentQuestionIndex + 1;
             document.getElementById('debugTotal').textContent = questions.length;
+            document.getElementById('debugSkipped').textContent = skippedQuestions.length;
 
             // Reset
-            icon.className = 'text-8xl mb-2 transition-all duration-500';
+            icon.className = 'flex justify-center mb-4 transition-all duration-500 drop-shadow-sm';
             controls.innerHTML = '';
             transcribedBox.classList.add('hidden');
 
             switch (gameState) {
                 case 'INIT':
-                    icon.textContent = '🎙️';
+                    icon.innerHTML = '<i data-lucide="loader-2" class="w-20 h-20 text-ios-blue"></i>';
                     icon.classList.add('spin-slow');
                     title.textContent = 'Loading Exam...';
                     break;
                 case 'READY':
-                    icon.textContent = '🟢';
+                    icon.innerHTML = '<i data-lucide="check-circle-2" class="w-20 h-20 text-ios-green"></i>';
                     icon.classList.add('bounce-slow');
                     title.textContent = 'Exam Ready';
                     controls.innerHTML = `
-                        <button onclick="handleStartExam()" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-5 px-12 rounded-full text-2xl shadow-lg shadow-green-500/30 transform hover:scale-105 transition-all">
-                            ▶ START EXAM
-                        </button>
+                        <div class="flex flex-col items-center gap-4">
+                            <p class="text-gray-500 font-medium">Starting automatically...</p>
+                            <button onclick="handleStartExam()" class="ios-btn-primary px-6 py-3 text-base opacity-0 transition-opacity focus:opacity-100" style="background-color: #34C759;" tabindex="-1"
+                                aria-label="Manual start exam fallback button">
+                                Manual Start (Fallback)
+                            </button>
+                        </div>
                     `;
                     break;
                 case 'INSTRUCTIONS':
-                    icon.textContent = '📋';
+                    icon.innerHTML = '<i data-lucide="clipboard-list" class="w-20 h-20 text-ios-blue"></i>';
                     title.textContent = 'Instructions';
                     controls.innerHTML = `
-                        <button onclick="startQuestion(0)" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-xl text-xl bounce-slow shadow-lg shadow-blue-500/25">
+                        <button onclick="startQuestion(0)" class="ios-btn-primary px-8 py-4 text-lg w-full sm:w-auto shadow-md"
+                            aria-label="Start exam now, skip voice instructions">
                             Start Now (Skip Voice)
                         </button>
                     `;
                     break;
                 case 'QUESTION_READING':
-                    icon.textContent = '🔊';
+                    icon.innerHTML = '<i data-lucide="volume-2" class="w-20 h-20 text-ios-orange animate-pulse"></i>';
                     title.textContent = `Question ${currentQuestionIndex + 1}`;
+                    // Show Repeat Question and Skip controls during reading
+                    controls.innerHTML = `
+                        <button onclick="repeatCurrentQuestion()" class="ios-btn-secondary px-6 py-3 text-base"
+                            aria-label="Repeat current question" id="btn-repeat-question">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Repeat Question
+                        </button>
+                        <button onclick="skipCurrentQuestion()" class="ios-btn-warning px-6 py-3 text-base"
+                            aria-label="Skip this question and come back later" id="btn-skip-question">
+                            <i data-lucide="skip-forward" class="w-4 h-4"></i> Skip Question
+                        </button>
+                    `;
                     break;
                 case 'ANSWER_RECORDING':
-                    icon.textContent = '🔴';
-                    icon.classList.add('recording-pulse');
+                    icon.innerHTML = '<div class="recording-pulse w-20 h-20 rounded-full flex items-center justify-center bg-ios-red"><i data-lucide="mic" class="w-10 h-10 text-white"></i></div>';
                     title.textContent = 'Recording Answer...';
+                    // Show skip and re-record during recording
+                    controls.innerHTML = `
+                        <button onclick="skipCurrentQuestion()" class="ios-btn-warning px-6 py-3 text-base"
+                            aria-label="Skip this question" id="btn-skip-recording">
+                            <i data-lucide="skip-forward" class="w-4 h-4"></i> Skip
+                        </button>
+                    `;
                     break;
                 case 'ANSWER_PROCESSING':
-                    icon.textContent = '⏳';
+                    icon.innerHTML = '<i data-lucide="cpu" class="w-20 h-20 text-ios-gray1"></i>';
                     icon.classList.add('spin-slow');
                     title.textContent = 'Processing...';
                     break;
                 case 'ANSWER_CONFIRMATION':
-                    icon.textContent = '✅';
+                    icon.innerHTML = '<i data-lucide="check-circle" class="w-20 h-20 text-ios-green"></i>';
                     title.textContent = 'Confirm Answer';
                     if (transcribedAnswer) {
                         transcribedBox.classList.remove('hidden');
                         document.getElementById('transcribedText').textContent = `"${transcribedAnswer}"`;
                     }
                     controls.innerHTML = `
-                        <button onclick="submitFinalAnswer(transcribedAnswer)" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg shadow-green-500/25">
-                            ✓ Submit
+                        <button onclick="submitFinalAnswer(transcribedAnswer)" class="ios-btn-primary px-8 py-4 text-lg" style="background-color: #34C759; box-shadow: 0 8px 16px rgba(52,199,89,0.2);"
+                            aria-label="Submit this answer" id="btn-submit-answer">
+                            <i data-lucide="check" class="w-5 h-5"></i> Submit
                         </button>
-                        <button onclick="playBeepAndRecord()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 px-8 rounded-xl text-xl">
-                            🔄 Repeat
+                        <button onclick="handleRerecord()" class="ios-btn-danger px-6 py-3 text-base"
+                            aria-label="Discard this answer and re-record" id="btn-rerecord-answer">
+                            <i data-lucide="mic-off" class="w-4 h-4"></i> Re-record
+                        </button>
+                        <button onclick="repeatCurrentQuestion()" class="ios-btn-secondary px-6 py-3 text-base"
+                            aria-label="Repeat the current question" id="btn-repeat-confirm">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Repeat Question
+                        </button>
+                        <button onclick="skipCurrentQuestion()" class="ios-btn-warning px-6 py-3 text-base"
+                            aria-label="Skip this question" id="btn-skip-confirm">
+                            <i data-lucide="skip-forward" class="w-4 h-4"></i> Skip
                         </button>
                     `;
                     break;
                 case 'SUBMITTING':
-                    icon.textContent = '📤';
+                    icon.innerHTML = '<i data-lucide="send" class="w-20 h-20 text-ios-blue"></i>';
                     icon.classList.add('spin-slow');
                     title.textContent = 'Submitting...';
                     break;
                 case 'COMPLETED':
-                    icon.textContent = '🎉';
+                    icon.innerHTML = '<i data-lucide="party-popper" class="w-20 h-20 text-ios-orange"></i>';
                     icon.classList.add('bounce-slow');
                     title.textContent = 'Exam Finished!';
+                    if (skippedQuestions.length > 0) {
+                        controls.innerHTML = `
+                            <div class="text-center">
+                                <p class="text-ios-orange font-medium mb-2">You have ${skippedQuestions.length} skipped question(s)</p>
+                            </div>
+                        `;
+                    }
                     break;
             }
+            lucide.createIcons();
         }
 
         function setStatus(text) {
@@ -213,7 +552,9 @@
             updateUI();
         }
 
-        // --- 1. Fetch Exam ---
+        // ========================
+        // 1. FETCH EXAM
+        // ========================
         async function fetchExamData() {
             try {
                 setStatus('Fetching exam data...');
@@ -239,20 +580,29 @@
                 examData = exam;
                 questions = qs;
                 setState('READY');
-                setStatus('Exam loaded. Click Start to begin.');
+                
+                const durationText = examData.duration_minutes ? `${examData.duration_minutes} minutes` : '60 minutes';
+                setStatus(`Exam loaded (${durationText}). Starting automatically...`);
+                
+                setTimeout(() => {
+                    handleStartExam();
+                }, 1500);
             } catch (error) {
                 setStatus(`Error: ${error.message}`);
             }
         }
 
-        // --- 2. Instructions ---
+        // ========================
+        // 2. INSTRUCTIONS
+        // ========================
         function startInstructions() {
             setState('INSTRUCTIONS');
-            const text = `Welcome to ${examData.title}. There are ${questions.length} questions. ${examData.instructions}. Say "Start" to begin.`;
+            const duration = examData.duration_minutes || 60;
+            const text = `Welcome to ${examData.title}. There are ${questions.length} questions. You have ${duration} minutes to complete this exam. ${examData.instructions}. Say "Start" to begin.`;
             setStatus('Reading Instructions...');
 
             speak(text, () => {
-                listenForCommandViaWhisper(['start', 'repeat'], (cmd) => {
+                listenForCommandViaWhisper(['start', 'repeat'], '"Start" to begin, or "Repeat" to hear this again', (cmd) => {
                     if (cmd === 'start') {
                         startQuestion(0);
                     } else {
@@ -267,12 +617,24 @@
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             const ctx = new AudioContext();
             ctx.resume();
+
+            // Start the countdown timer
+            const durationMinutes = examData.duration_minutes || 60;
+            startTimer(durationMinutes);
+
             startInstructions();
         }
 
-        // --- 3. Question Phase ---
+        // ========================
+        // 3. QUESTION PHASE
+        // ========================
         function startQuestion(index) {
             if (index >= questions.length) {
+                // Check for skipped questions before finishing
+                if (skippedQuestions.length > 0) {
+                    handleSkippedQuestions();
+                    return;
+                }
                 finishExam();
                 return;
             }
@@ -292,35 +654,141 @@
 
                     audioEl.onerror = () => {
                         console.error('Audio failed to load');
-                        speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
-                            playBeepAndRecord();
+                        speak(`Question ${index + 1}. ${question.question_text}. Say 'Repeat' to hear the question again, 'Skip' to skip, or wait for the beep to speak your answer.`, () => {
+                            listenForOptionalCommand();
                         });
                     };
 
                     audioEl.play().catch(e => {
                         console.error('Play error', e);
-                        speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
-                            playBeepAndRecord();
+                        speak(`Question ${index + 1}. ${question.question_text}. Say 'Repeat' to hear the question again, 'Skip' to skip, or wait for the beep to speak your answer.`, () => {
+                            listenForOptionalCommand();
                         });
                     });
 
                     audioEl.onended = () => {
-                        speak('Please speak your answer after the beep.', () => {
-                            playBeepAndRecord();
+                        speak("Say 'Repeat' to hear the question again, 'Skip' to skip, or wait for the beep to speak your answer.", () => {
+                            listenForOptionalCommand();
                         });
                     };
                 })
                 .catch(err => {
-                    speak(`Question ${index + 1}. ${question.question_text}. Please speak your answer after the beep.`, () => {
-                        playBeepAndRecord();
+                    speak(`Question ${index + 1}. ${question.question_text}. Say 'Repeat' to hear the question again, 'Skip' to skip, or wait for the beep to speak your answer.`, () => {
+                        listenForOptionalCommand();
                     });
                 });
         }
 
-        // --- 4. Recording ---
+        // ========================
+        // NEW: REPEAT QUESTION
+        // ========================
+        function repeatCurrentQuestion() {
+            if (!currentQuestion) return;
+            
+            // Stop any ongoing audio/TTS
+            window.speechSynthesis.cancel();
+            audioEl.pause();
+            audioEl.currentTime = 0;
+
+            // Stop any active recording
+            if (mediaRecorderRef && mediaRecorderRef.state === 'recording') {
+                mediaRecorderRef.stop();
+            }
+
+            setState('QUESTION_READING');
+            setStatus(`Repeating Question ${currentQuestionIndex + 1}...`);
+
+            // Re-read the question
+            speak(`Question ${currentQuestionIndex + 1}. ${currentQuestion.question_text}. Say 'Repeat' to hear the question again, 'Skip' to skip, or wait for the beep to speak your answer.`, () => {
+                listenForOptionalCommand();
+            });
+        }
+
+        // ========================
+        // NEW: SKIP QUESTION
+        // ========================
+        function skipCurrentQuestion() {
+            // Stop any ongoing audio/TTS
+            window.speechSynthesis.cancel();
+            audioEl.pause();
+
+            // Stop any active recording
+            if (mediaRecorderRef && mediaRecorderRef.state === 'recording') {
+                mediaRecorderRef.stop();
+                // Prevent the onstop handler from processing
+                mediaRecorderRef.onstop = null;
+            }
+
+            // Track this question as skipped (only if not already answered)
+            if (!answeredQuestions.has(currentQuestion.question_number) && 
+                !skippedQuestions.includes(currentQuestionIndex)) {
+                skippedQuestions.push(currentQuestionIndex);
+            }
+
+            speak('Question skipped. Moving to next.', () => {
+                // Find next unanswered question
+                let nextIndex = currentQuestionIndex + 1;
+                while (nextIndex < questions.length && 
+                       answeredQuestions.has(questions[nextIndex].question_number)) {
+                    nextIndex++;
+                }
+                startQuestion(nextIndex);
+            });
+        }
+
+        // ========================
+        // NEW: HANDLE SKIPPED QUESTIONS
+        // ========================
+        function handleSkippedQuestions() {
+            // Filter out any that have been answered since
+            skippedQuestions = skippedQuestions.filter(idx => 
+                !answeredQuestions.has(questions[idx].question_number)
+            );
+
+            if (skippedQuestions.length === 0) {
+                finishExam();
+                return;
+            }
+
+            const nextSkipIdx = skippedQuestions.shift();
+            speak(`Returning to skipped question. You have ${skippedQuestions.length + 1} skipped questions remaining.`, () => {
+                startQuestion(nextSkipIdx);
+            });
+        }
+
+        // ========================
+        // NEW: RE-RECORD ANSWER (with timer fairness)
+        // ========================
+        function handleRerecord() {
+            if (isProcessing) {
+                speak('Please wait, still processing your previous answer.');
+                return;
+            }
+
+            // Discard current transcription
+            transcribedAnswer = '';
+
+            // Pause timer for fairness (max 30s)
+            pauseTimer('rerecord');
+
+            // Re-record
+            playBeepAndRecord();
+        }
+
+        // ========================
+        // 4. RECORDING
+        // ========================
         function playBeepAndRecord() {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            const ctx = new AudioContext();
+            if (isProcessing) {
+                speak('Still processing. Please wait.');
+                return;
+            }
+
+            setState('ANSWER_RECORDING');
+            setStatus('Get Ready...'); // This status is still relevant for the beep itself
+
+            const windowContext = window.AudioContext || window.webkitAudioContext;
+            const ctx = new windowContext();
             const osc = ctx.createOscillator();
             osc.connect(ctx.destination);
             osc.frequency.setValueAtTime(800, ctx.currentTime);
@@ -331,13 +799,36 @@
         }
 
         async function startRecording() {
+            if (isProcessing) {
+                speak('Still processing. Please wait.');
+                return;
+            }
+
             setState('ANSWER_RECORDING');
             setStatus('Listening... (Speak now for 10s)');
             transcribedAnswer = '';
 
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorderRef = new MediaRecorder(stream);
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 44100,
+                        channelCount: 1
+                    } 
+                });
+                
+                const options = { 
+                    mimeType: 'audio/webm;codecs=opus',
+                    audioBitsPerSecond: 128000 
+                };
+
+                // fallback if opus not supported
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    delete options.mimeType;
+                }
+
+                mediaRecorderRef = new MediaRecorder(stream, options);
                 chunksRef = [];
 
                 mediaRecorderRef.ondataavailable = (e) => {
@@ -366,13 +857,22 @@
             }
         }
 
-        // --- 5. Processing & Confirmation ---
+        // ========================
+        // 5. PROCESSING & CONFIRMATION
+        // ========================
         async function processAnswer(audioBlob) {
+            // Set processing flag to prevent duplicate recordings
+            isProcessing = true;
+
             setState('ANSWER_PROCESSING');
             setStatus('Processing answer...');
 
             const formData = new FormData();
             formData.append('audio', audioBlob, 'answer.wav');
+            formData.append('exam_subject', examData.subject || '');
+            formData.append('exam_title', examData.title || '');
+            formData.append('exam_id', examData.exam_id || '');
+            formData.append('question_number', currentQuestion.question_number);
 
             try {
                 const res = await fetch(`${API_BASE}/api/exam/transcribe`, {
@@ -382,12 +882,28 @@
                 const data = await res.json();
 
                 if (data.success) {
+                    const cleanText = data.text.toLowerCase().trim().replace(/[.,!?;:]/g, '');
+                    
+                    if (cleanText === 'repeat') {
+                        isProcessing = false;
+                        repeatCurrentQuestion();
+                        return;
+                    }
+                    if (cleanText === 'skip') {
+                        isProcessing = false;
+                        skipCurrentQuestion();
+                        return;
+                    }
+
                     transcribedAnswer = data.text;
+                    isProcessing = false; // Clear flag AFTER successful processing
                     confirmAnswer(data.text);
                 } else {
+                    isProcessing = false;
                     speak("I didn't catch that. Let's try again.", () => playBeepAndRecord());
                 }
             } catch (err) {
+                isProcessing = false;
                 speak("Error processing audio. Let's try again.", () => playBeepAndRecord());
             }
         }
@@ -396,13 +912,22 @@
             setState('ANSWER_CONFIRMATION');
             setStatus(`You said: "${text}"`);
 
-            speak(`You said: ${text}. Say Submit to continue, or Repeat to record again.`, () => {
-                listenForCommandViaWhisper(['submit', 'repeat', 'next', 'continue'], (cmd) => {
+            speak(`You said: ${text}. Say Submit to continue, Re-record to try again, Skip to skip, or Repeat to hear the question again.`, () => {
+                listenForCommandViaWhisper(
+                    ['submit', 'repeat', 'next', 'continue', 'skip', 'rerecord', 're-record', 're record', 'record'],
+                    '"Submit", "Re-record", "Skip", or "Repeat"',
+                    (cmd) => {
                     if (cmd === 'submit' || cmd === 'next' || cmd === 'continue') {
                         setTimeout(() => {
                             console.log('Voice submitting:', text);
                             submitFinalAnswer(text);
                         }, 200);
+                    } else if (cmd === 'skip') {
+                        skipCurrentQuestion();
+                    } else if (cmd === 'rerecord' || cmd === 're-record' || cmd === 're record' || cmd === 'record') {
+                        handleRerecord();
+                    } else if (cmd === 'repeat') {
+                        repeatCurrentQuestion();
                     } else {
                         playBeepAndRecord();
                     }
@@ -410,10 +935,22 @@
             });
         }
 
-        // --- 6. Submit ---
+        // ========================
+        // 6. SUBMIT
+        // ========================
         async function submitFinalAnswer(text) {
+            if (isProcessing) {
+                speak('Still processing. Please wait.');
+                return;
+            }
+
             setState('SUBMITTING');
             setStatus('Submitting...');
+
+            // Resume timer if it was paused for re-record
+            if (timerPaused) {
+                resumeTimer();
+            }
 
             try {
                 if (!student) {
@@ -435,19 +972,39 @@
                     return;
                 }
 
+                // Check if already answered (frontend duplicate prevention)
+                const isRerecord = answeredQuestions.has(questionToSubmit.question_number);
+
                 const payload = {
                     exam_id: examData.exam_id,
                     student_id: student.student_id,
                     question_number: questionToSubmit.question_number,
-                    answer_text: text || ''
+                    answer_text: text || '',
+                    is_rerecord: isRerecord
                 };
                 console.log('Submitting Payload:', payload);
 
-                await fetch(`${API_BASE}/api/exam/submit_answer_text`, {
+                const res = await fetch(`${API_BASE}/api/exam/submit_answer_text`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
+
+                const data = await res.json();
+
+                if (!res.ok && data.duplicate) {
+                    // Already answered, skip to next
+                    speak('This question was already answered. Moving to next.', () => {
+                        startQuestion(currentQuestionIndex + 1);
+                    });
+                    return;
+                }
+
+                // Mark as answered
+                answeredQuestions.add(questionToSubmit.question_number);
+
+                // Remove from skipped if it was there
+                skippedQuestions = skippedQuestions.filter(idx => idx !== currentQuestionIndex);
 
                 startQuestion(currentQuestionIndex + 1);
 
@@ -458,8 +1015,16 @@
             }
         }
 
-        // --- 7. Completion ---
+        // ========================
+        // 7. COMPLETION
+        // ========================
         function finishExam() {
+            // Stop timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
             setState('COMPLETED');
             setStatus('Exam Completed!');
             speak('Exam completed. Thank you. Redirecting to home.', () => {
@@ -467,9 +1032,11 @@
             });
         }
 
-        // --- Voice Command Listener (Whisper Fallback) ---
-        function listenForCommandViaWhisper(commands, callback) {
-            setStatus(`🎤 Listening... Say "${commands.join('" or "')}"`)
+        // ========================
+        // VOICE COMMAND LISTENER (Whisper)
+        // ========================
+        function listenForCommandViaWhisper(commands, promptText, callback) {
+            setStatus(`Listening... Say ${promptText}`);
 
             navigator.mediaDevices.getUserMedia({ audio: true })
                 .then(stream => {
@@ -484,6 +1051,10 @@
 
                         const formData = new FormData();
                         formData.append('audio', blob, 'command.wav');
+                        formData.append('exam_subject', examData.subject || '');
+                        formData.append('exam_title', examData.title || '');
+                        formData.append('exam_id', examData.exam_id || '');
+                        formData.append('question_number', currentQuestionIndex + 1);
 
                         try {
                             const res = await fetch(`${API_BASE}/api/exam/transcribe`, {
@@ -504,19 +1075,19 @@
                                     callback(matched);
                                 } else {
                                     if (transcript.length < 2) {
-                                        speak("I didn't hear anything. Please say " + commands.join(' or '), () => {
-                                            listenForCommandViaWhisper(commands, callback);
+                                        speak(`I didn't hear anything. Please say ${promptText}.`, () => {
+                                            listenForCommandViaWhisper(commands, promptText, callback);
                                         });
                                     } else {
-                                        speak('I heard ' + transcript + '. Please say ' + commands.join(' or '), () => {
-                                            listenForCommandViaWhisper(commands, callback);
+                                        speak(`I heard ${transcript}. Please say ${promptText}.`, () => {
+                                            listenForCommandViaWhisper(commands, promptText, callback);
                                         });
                                     }
                                 }
                             }
                         } catch (err) {
                             console.error('Whisper error:', err);
-                            speak('Error processing command. Trying again.', () => listenForCommandViaWhisper(commands, callback));
+                            speak('Error processing command. Trying again.', () => listenForCommandViaWhisper(commands, promptText, callback));
                         }
 
                         stream.getTracks().forEach(track => track.stop());
@@ -533,16 +1104,119 @@
                 });
         }
 
-        // --- Cleanup on leave ---
+        // ========================
+        // OPTIONAL COMMAND LISTENER (Pre-Answer Phase)
+        // ========================
+        function listenForOptionalCommand() {
+            setState('ANSWER_RECORDING');
+            setStatus('Listening for command or wait for beep...');
+
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    const mediaRecorder = new MediaRecorder(stream);
+                    const chunks = [];
+
+                    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+
+                    mediaRecorder.onstop = async () => {
+                        const blob = new Blob(chunks, { type: 'audio/wav' });
+
+                        const formData = new FormData();
+                        formData.append('audio', blob, 'command.wav');
+                        formData.append('exam_subject', examData.subject || '');
+                        formData.append('exam_title', examData.title || '');
+                        formData.append('exam_id', examData.exam_id || '');
+                        formData.append('question_number', currentQuestionIndex + 1);
+
+                        try {
+                            const res = await fetch(`${API_BASE}/api/exam/transcribe`, {
+                                method: 'POST',
+                                body: formData
+                            });
+                            const data = await res.json();
+
+                            if (data.success) {
+                                const transcript = data.text.toLowerCase().trim().replace(/[.,!?;:]/g, '');
+                                
+                                if (transcript.includes('repeat')) {
+                                    console.log('Voice Command: Repeat Question');
+                                    stream.getTracks().forEach(track => track.stop());
+                                    repeatCurrentQuestion();
+                                    return;
+                                } else if (transcript.includes('skip')) {
+                                    console.log('Voice Command: Skip Question');
+                                    stream.getTracks().forEach(track => track.stop());
+                                    skipCurrentQuestion();
+                                    return;
+                                }
+                                // Ignore all other speech/noise and proceed to record
+                            }
+                        } catch (err) {
+                            console.error('Whisper error on optional command:', err);
+                        }
+
+                        // If nothing heard (silence), hallucination, or error, just proceed to answer recording
+                        stream.getTracks().forEach(track => track.stop());
+                        playBeepAndRecord();
+                    };
+
+                    mediaRecorder.start();
+                    
+                    // Listen for 5 seconds to give them a comfortable window to speak a command
+                    setTimeout(() => {
+                        if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+                    }, 5000);
+                })
+                .catch(err => {
+                    // Fallback to beep if mic errors out
+                    console.error('Mic error:', err);
+                    playBeepAndRecord();
+                });
+        }
+
+        // ========================
+        // CLEANUP
+        // ========================
         window.addEventListener('beforeunload', () => {
             window.speechSynthesis.cancel();
             if (audioEl) audioEl.pause();
             if (recognitionRef) recognitionRef.abort();
+            if (timerInterval) clearInterval(timerInterval);
+            if (timerPauseTimeout) clearTimeout(timerPauseTimeout);
+        });
+
+        // ========================
+        // KEYBOARD SHORTCUTS (Accessibility)
+        // ========================
+        document.addEventListener('keydown', (e) => {
+            // Only respond to shortcuts during exam states
+            if (gameState === 'ANSWER_CONFIRMATION') {
+                if (e.key === 'Enter' || e.key === 's') {
+                    e.preventDefault();
+                    submitFinalAnswer(transcribedAnswer);
+                } else if (e.key === 'r') {
+                    e.preventDefault();
+                    handleRerecord();
+                } else if (e.key === 'q') {
+                    e.preventDefault();
+                    repeatCurrentQuestion();
+                } else if (e.key === 'n') {
+                    e.preventDefault();
+                    skipCurrentQuestion();
+                }
+            } else if (gameState === 'QUESTION_READING') {
+                if (e.key === 'q') {
+                    e.preventDefault();
+                    repeatCurrentQuestion();
+                } else if (e.key === 'n') {
+                    e.preventDefault();
+                    skipCurrentQuestion();
+                }
+            }
         });
 
         // --- Init ---
         init();
     </script>
-
 </body>
 </html>

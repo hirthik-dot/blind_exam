@@ -10,7 +10,7 @@ class FaceRecognizer:
         # Face detector + embedding model
         self.mtcnn = MTCNN(image_size=160, margin=0, device=self.device)
         self.model = InceptionResnetV1(pretrained="vggface2").eval().to(self.device)
-        print("✅ Face Recognition models loaded")
+        print("[OK] Face Recognition models loaded")
     
     def get_embedding(self, image_bytes):
         """Return 1D face embedding array, or None if no face."""

@@ -2,7 +2,7 @@ try:
     from sentence_transformers import SentenceTransformer
 except Exception as e:
     SentenceTransformer = None
-    print(f"⚠️ sentence-transformers failed to import: {e}")
+    print(f"[WARN] sentence-transformers failed to import: {e}")
 
 import numpy as np
 from config import Config
@@ -14,9 +14,9 @@ class SemanticEvaluator:
         if SentenceTransformer:
             try:
                 self.model = SentenceTransformer(Config.SBERT_MODEL)
-                print(f"✅ SBERT model '{Config.SBERT_MODEL}' loaded")
+                print(f"[OK] SBERT model '{Config.SBERT_MODEL}' loaded")
             except Exception as e:
-                print(f"⚠️ SBERT failed to load ({e}). Using fallback evaluation.")
+                print(f"[WARN] SBERT failed to load ({e}). Using fallback evaluation.")
     
     
     def compute_semantic_similarity(self, student_answer, reference_answer, key_concepts=None):
@@ -128,7 +128,7 @@ class SemanticEvaluator:
             # --- Strict Penalty ---
             # If concepts are totally missed, dampen the score
             if concept_cov < 0.25 and key_concepts:
-                print("⚠️ Critical concepts missing. Penalizing score.")
+                print("[WARN] Critical concepts missing. Penalizing score.")
                 normalized_score *= 0.4
                 semantic_sim *= 0.4 # Reflect in breakdown too? No, keep breakdown clean.
             
@@ -143,7 +143,7 @@ class SemanticEvaluator:
                 'max_marks': max_marks
             }
         except Exception as e:
-            print(f"❌ Evaluation Logic Error: {e}")
+            print(f"[ERROR] Evaluation Logic Error: {e}")
             # Fallback result to prevent crash
             return {
                 'semantic_similarity': 0.0,

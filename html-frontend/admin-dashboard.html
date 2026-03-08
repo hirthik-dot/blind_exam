@@ -6,94 +6,178 @@
     <meta name="description" content="Admin Dashboard - Voice Exam System">
     <title>Admin Dashboard - Voice Exam System</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                    colors: {
+                        ios: {
+                            blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30',
+                            bg: '#F2F2F7', surface: '#FFFFFF', gray1: '#8E8E93', gray4: '#D1D1D6', gray6: '#F2F2F7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'Segoe UI', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'ios': '0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04)',
+                        'sm': '0 1px 2px rgba(0,0,0,0.04)'
+                    }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--ios-bg, #F2F2F7);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .ios-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04);
+        }
+        .ios-input {
+            background: #F2F2F7;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 16px;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .ios-input:focus {
+            outline: 2px solid #007AFF;
+            outline-offset: -2px;
+        }
+        .ios-btn-primary {
+            background: #007AFF;
+            color: white;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .ios-btn-primary:active { transform: scale(0.95); }
+        .ios-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .ios-btn-secondary {
+            background: #F2F2F7;
+            color: #007AFF;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        
+        .ios-btn-danger {
+            background: #FFE8E7;
+            color: #FF3B30;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        
+        .tab-btn {
+            color: #8E8E93;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            padding-bottom: 12px;
+            margin-bottom: -1px;
+        }
+        .tab-active {
+            color: #007AFF !important;
+            border-bottom-color: #007AFF !important;
+            background: transparent !important;
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        .input-glow:focus { box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3); }
-        .tab-active { background: linear-gradient(135deg, #eab308, #d97706); color: #000; }
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+
         @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+<body class="min-h-screen text-gray-900 flex flex-col">
 
     <!-- Navbar -->
-    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-[20px] border-b border-black/5 px-6 py-3 shadow-sm">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-                🎓 Voice Exam System
+            <a href="index.html" class="text-xl font-bold flex items-center gap-2 text-gray-900">
+                <i data-lucide="book-open" class="text-ios-blue w-6 h-6"></i> Voice Exam
             </a>
             <div class="flex items-center gap-4">
-                <span id="adminName" class="text-gray-400 text-sm hidden sm:inline"></span>
-                <button onclick="handleLogout()" class="bg-red-600/80 hover:bg-red-600 text-white px-5 py-2 rounded-lg transition-all text-sm font-medium">
+                <span id="adminName" class="text-ios-gray1 text-sm font-medium hidden sm:inline"></span>
+                <button onclick="handleLogout()" class="ios-btn-danger text-sm">
                     Logout
                 </button>
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div class="max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8 space-y-6">
 
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-gray-900/60 backdrop-blur-lg p-6 rounded-2xl border border-gray-800">
-            <div>
-                <h1 class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent">Admin Control Panel</h1>
-                <p class="text-gray-500 text-sm mt-1">Manage students, exams, and results</p>
-            </div>
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-900">Admin Control Panel</h1>
+            <p class="text-ios-gray1 text-sm mt-1">Manage students, exams, and results</p>
         </div>
 
         <!-- Navigation Tabs -->
-        <div class="flex flex-wrap gap-2 bg-gray-900/60 backdrop-blur-lg p-3 rounded-2xl border border-gray-800">
-            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-5 py-2.5 rounded-xl font-semibold transition-all text-sm">📊 Overview</button>
-            <button onclick="switchTab('register')" id="tab-register" class="tab-btn px-5 py-2.5 rounded-xl font-semibold transition-all text-sm">👤 Register Student</button>
-            <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn px-5 py-2.5 rounded-xl font-semibold transition-all text-sm">📝 Create Exam</button>
-            <button onclick="switchTab('assign')" id="tab-assign" class="tab-btn px-5 py-2.5 rounded-xl font-semibold transition-all text-sm">🔗 Assign Exam</button>
-            <button onclick="switchTab('results')" id="tab-results" class="tab-btn px-5 py-2.5 rounded-xl font-semibold transition-all text-sm">📈 View Results</button>
+        <div class="border-b border-black/10 flex flex-wrap gap-6 text-sm font-medium">
+            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview</button>
+            <button onclick="switchTab('register')" id="tab-register" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i> Register Student</button>
+            <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Create Exam</button>
+            <button onclick="switchTab('assign')" id="tab-assign" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="link" class="w-4 h-4"></i> Assign Exam</button>
+            <button onclick="switchTab('results')" id="tab-results" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> View Results</button>
         </div>
 
         <!-- Content Area -->
-        <div class="bg-gray-900/60 backdrop-blur-lg p-6 rounded-2xl border border-gray-800 min-h-[500px]">
+        <div class="ios-card p-6 min-h-[500px]">
 
             <!-- ===== OVERVIEW TAB ===== -->
             <div id="content-overview" class="tab-content hidden">
-                <h3 class="text-2xl font-bold text-white mb-6">System Overview</h3>
+                <h3 class="text-xl font-bold mb-6">System Overview</h3>
                 <div class="grid md:grid-cols-3 gap-6">
-                    <div class="bg-gradient-to-br from-blue-900/60 to-blue-950 p-6 rounded-2xl border border-blue-800/30">
-                        <div class="text-4xl mb-3">👨‍🎓</div>
-                        <h4 class="text-sm font-bold text-blue-400 uppercase tracking-wide">Total Students</h4>
-                        <p id="stat-students" class="text-4xl font-bold text-white mt-2">0</p>
+                    <div class="bg-white border border-black/5 p-6 rounded-2xl shadow-sm text-center">
+                        <div class="w-12 h-12 rounded-xl bg-[#E8F2FF] text-ios-blue flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-ios-gray1 tracking-wide">Total Students</h4>
+                        <p id="stat-students" class="text-3xl font-bold text-gray-900 mt-1">0</p>
                     </div>
-                    <div class="bg-gradient-to-br from-green-900/60 to-green-950 p-6 rounded-2xl border border-green-800/30">
-                        <div class="text-4xl mb-3">📝</div>
-                        <h4 class="text-sm font-bold text-green-400 uppercase tracking-wide">Active Exams</h4>
-                        <p id="stat-exams" class="text-4xl font-bold text-white mt-2">0</p>
+                    <div class="bg-white border border-black/5 p-6 rounded-2xl shadow-sm text-center">
+                        <div class="w-12 h-12 rounded-xl bg-[#E8F8ED] text-ios-green flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="file-text" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-ios-gray1 tracking-wide">Active Exams</h4>
+                        <p id="stat-exams" class="text-3xl font-bold text-gray-900 mt-1">0</p>
                     </div>
-                    <div class="bg-gradient-to-br from-purple-900/60 to-purple-950 p-6 rounded-2xl border border-purple-800/30">
-                        <div class="text-4xl mb-3">✅</div>
-                        <h4 class="text-sm font-bold text-purple-400 uppercase tracking-wide">Completed</h4>
-                        <p class="text-4xl font-bold text-white mt-2">0</p>
+                    <div class="bg-white border border-black/5 p-6 rounded-2xl shadow-sm text-center">
+                        <div class="w-12 h-12 rounded-xl bg-[#F2F2F7] text-gray-600 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-ios-gray1 tracking-wide">Completed</h4>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">0</p>
                     </div>
                 </div>
 
-                <div class="mt-8 bg-gray-800/50 p-6 rounded-2xl border border-gray-700/50">
-                    <h4 class="text-lg font-bold text-yellow-400 mb-4">Quick Actions</h4>
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <button onclick="switchTab('register')" class="bg-blue-600/80 hover:bg-blue-600 text-white py-4 rounded-xl font-semibold transition-all">
-                            Register New Student
+                <div class="mt-8 border-t border-black/5 pt-6">
+                    <h4 class="text-lg font-bold mb-4">Quick Actions</h4>
+                    <div class="grid sm:grid-cols-2 gap-4 max-w-2xl">
+                        <button onclick="switchTab('register')" class="ios-btn-secondary text-left flex items-center gap-3 justify-start bg-white border border-black/5 hover:bg-gray-50">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-ios-blue"></i>
+                            <span>Register New Student</span>
                         </button>
-                        <button onclick="switchTab('exam')" class="bg-green-600/80 hover:bg-green-600 text-white py-4 rounded-xl font-semibold transition-all">
-                            Create New Exam
+                        <button onclick="switchTab('exam')" class="ios-btn-secondary text-left flex items-center gap-3 justify-start bg-white border border-black/5 hover:bg-gray-50">
+                            <i data-lucide="file-plus-2" class="w-5 h-5 text-ios-green"></i>
+                            <span class="text-ios-green">Create New Exam</span>
                         </button>
                     </div>
                 </div>
@@ -101,43 +185,43 @@
 
             <!-- ===== REGISTER STUDENT TAB ===== -->
             <div id="content-register" class="tab-content hidden">
-                <h3 class="text-2xl font-bold text-white mb-6">Register New Student</h3>
-                <form id="registerForm" class="space-y-6 max-w-2xl">
+                <h3 class="text-xl font-bold mb-6">Register New Student</h3>
+                <form id="registerForm" class="space-y-5 max-w-md">
                     <div>
-                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Student ID</label>
-                        <input type="text" id="reg-studentId" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., STU001" required />
+                        <label class="block text-gray-700 mb-1.5 font-medium text-sm">Student ID</label>
+                        <input type="text" id="reg-studentId" class="ios-input" placeholder="e.g., STU001" required />
                     </div>
                     <div>
-                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Full Name</label>
-                        <input type="text" id="reg-name" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., John Doe" required />
+                        <label class="block text-gray-700 mb-1.5 font-medium text-sm">Full Name</label>
+                        <input type="text" id="reg-name" class="ios-input" placeholder="e.g., John Doe" required />
                     </div>
                     <div>
-                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Email</label>
-                        <input type="email" id="reg-email" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., john@example.com" required />
+                        <label class="block text-gray-700 mb-1.5 font-medium text-sm">Email</label>
+                        <input type="email" id="reg-email" class="ios-input" placeholder="e.g., john@example.com" required />
                     </div>
                     <div>
-                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Face Recognition</label>
+                        <label class="block text-gray-700 mb-1.5 font-medium text-sm">Face Recognition</label>
                         <div class="space-y-4">
-                            <div class="relative">
-                                <video id="reg-webcam" autoplay playsinline class="w-full rounded-xl border border-gray-700 bg-gray-800"></video>
+                            <div class="relative overflow-hidden rounded-xl bg-gray-100 border border-black/5">
+                                <video id="reg-webcam" autoplay playsinline class="w-full h-[240px] object-cover"></video>
                                 <canvas id="reg-canvas" class="hidden"></canvas>
-                                <div id="reg-embeddingBadge" class="hidden absolute top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm">
-                                    ✓ Embedding Captured
+                                <div id="reg-embeddingBadge" class="hidden absolute top-3 right-3 bg-[#E8F8ED] text-ios-green px-3 py-1 rounded-full font-bold text-xs shadow-sm border border-ios-green/20">
+                                    ✓ Captured
                                 </div>
                             </div>
-                            <button type="button" id="reg-captureBtn" onclick="captureEmbedding()" class="w-full bg-blue-600/80 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-all disabled:opacity-50">
-                                🔍 Capture Face Embedding
+                            <button type="button" id="reg-captureBtn" onclick="captureEmbedding()" class="ios-btn-secondary w-full text-center">
+                                <i data-lucide="scan-face" class="w-5 h-5"></i> Capture Face
                             </button>
-                            <div id="reg-embeddingInfo" class="hidden bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
-                                <p class="text-green-400 font-semibold text-sm" id="reg-embeddingDims"></p>
-                                <p class="text-gray-500 text-xs mt-1" id="reg-embeddingPreview"></p>
+                            <div id="reg-embeddingInfo" class="hidden bg-[#F2F2F7] p-4 rounded-xl">
+                                <p class="text-ios-green font-semibold text-sm" id="reg-embeddingDims"></p>
+                                <p class="text-ios-gray1 text-xs mt-1" id="reg-embeddingPreview"></p>
                             </div>
                         </div>
                     </div>
 
-                    <div id="reg-status" class="hidden p-4 rounded-xl text-sm"></div>
+                    <div id="reg-status" class="hidden p-4 rounded-xl text-sm font-medium"></div>
 
-                    <button type="submit" id="reg-submitBtn" class="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black font-bold py-3.5 px-6 rounded-xl text-lg transition-all disabled:opacity-50 shadow-lg shadow-yellow-500/20" disabled>
+                    <button type="submit" id="reg-submitBtn" class="ios-btn-primary w-full" disabled>
                         Register Student
                     </button>
                 </form>
@@ -145,58 +229,64 @@
 
             <!-- ===== CREATE EXAM TAB ===== -->
             <div id="content-exam" class="tab-content hidden">
-                <h3 class="text-2xl font-bold text-white mb-6">Create New Exam</h3>
+                <h3 class="text-xl font-bold mb-6">Create New Exam</h3>
                 <form id="examForm" class="space-y-6 max-w-4xl">
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-3 gap-5">
                         <div>
-                            <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Exam ID</label>
-                            <input type="text" id="exam-id" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., EXAM001" required />
+                            <label class="block text-gray-700 mb-1.5 font-medium text-sm">Exam ID</label>
+                            <input type="text" id="exam-id" class="ios-input" placeholder="e.g., EXAM001" required />
                         </div>
                         <div>
-                            <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Exam Title</label>
-                            <input type="text" id="exam-title" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., Mathematics Final" required />
+                            <label class="block text-gray-700 mb-1.5 font-medium text-sm">Exam Title</label>
+                            <input type="text" id="exam-title" class="ios-input" placeholder="e.g., Mathematics Final" required />
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-1.5 font-medium text-sm">Exam Duration (minutes)</label>
+                            <input type="number" id="exam-duration" class="ios-input" placeholder="e.g., 60" min="1" max="300" value="60" required aria-label="Exam Duration in minutes" />
                         </div>
                     </div>
                     <div>
-                        <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Instructions</label>
-                        <textarea id="exam-instructions" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" rows="3" placeholder="Enter exam instructions that will be read aloud to students..." required></textarea>
+                        <label class="block text-gray-700 mb-1.5 font-medium text-sm">Instructions</label>
+                        <textarea id="exam-instructions" class="ios-input" rows="3" placeholder="Enter instructions to be read aloud..." required></textarea>
                     </div>
 
-                    <div class="border-t border-gray-700/50 pt-6">
+                    <div class="border-t border-black/5 pt-6">
                         <div class="flex justify-between items-center mb-4">
-                            <h4 class="text-lg font-bold text-yellow-400">Questions</h4>
-                            <button type="button" onclick="addQuestion()" class="bg-green-600/80 hover:bg-green-600 text-white px-4 py-2 rounded-xl font-semibold transition-all text-sm">
-                                + Add Question
+                            <h4 class="text-lg font-bold">Questions</h4>
+                            <button type="button" onclick="addQuestion()" class="text-ios-blue text-sm font-semibold flex items-center gap-1 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Question
                             </button>
                         </div>
-                        <div id="questionsContainer"></div>
+                        <div id="questionsContainer" class="space-y-4"></div>
                     </div>
 
-                    <div id="exam-status" class="hidden p-4 rounded-xl text-sm"></div>
+                    <div id="exam-status" class="hidden p-4 rounded-xl text-sm font-medium"></div>
 
-                    <button type="submit" id="exam-submitBtn" class="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black font-bold py-3.5 px-6 rounded-xl text-lg transition-all disabled:opacity-50 shadow-lg shadow-yellow-500/20">
-                        Create Exam
-                    </button>
+                    <div class="flex justify-end pt-4">
+                        <button type="submit" id="exam-submitBtn" class="ios-btn-primary px-8">
+                            Save Exam
+                        </button>
+                    </div>
                 </form>
             </div>
 
             <!-- ===== ASSIGN EXAM TAB ===== -->
             <div id="content-assign" class="tab-content hidden">
-                <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700/50 max-w-md">
-                    <h3 class="text-xl font-bold text-white mb-6">Assign Exam to Student</h3>
-                    <form id="assignForm" class="space-y-4">
+                <h3 class="text-xl font-bold mb-6">Assign Exam to Student</h3>
+                <div class="max-w-md">
+                    <form id="assignForm" class="space-y-5">
                         <div>
-                            <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Student ID</label>
-                            <input type="text" id="assign-studentId" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., STU123" required />
+                            <label class="block text-gray-700 mb-1.5 font-medium text-sm">Student ID</label>
+                            <input type="text" id="assign-studentId" class="ios-input" placeholder="e.g., STU123" required />
                         </div>
                         <div>
-                            <label class="block text-gray-400 mb-2 font-semibold text-sm uppercase tracking-wide">Exam ID</label>
-                            <input type="text" id="assign-examId" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., E02" required />
+                            <label class="block text-gray-700 mb-1.5 font-medium text-sm">Exam ID</label>
+                            <input type="text" id="assign-examId" class="ios-input" placeholder="e.g., E02" required />
                         </div>
-                        <button type="submit" class="bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black px-6 py-2.5 rounded-xl font-bold transition-all">
+                        <button type="submit" class="ios-btn-primary w-full shadow-sm">
                             Assign Exam
                         </button>
-                        <p id="assign-status" class="hidden mt-4 text-yellow-300 text-sm"></p>
+                        <div id="assign-status" class="hidden mt-4 p-4 rounded-xl text-sm font-medium"></div>
                     </form>
                 </div>
             </div>
@@ -204,13 +294,13 @@
             <!-- ===== VIEW RESULTS TAB ===== -->
             <div id="content-results" class="tab-content hidden">
                 <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-2xl font-bold text-white">
-                        <span class="inline-block w-2 h-2 bg-red-500 rounded-full mr-2 pulse-dot"></span>Live Results Feed
+                    <h3 class="text-xl font-bold flex items-center gap-2">
+                        <span class="inline-block w-2.5 h-2.5 bg-ios-red rounded-full pulse-dot shadow-[0_0_8px_rgba(255,59,48,0.5)]"></span> Live Feed
                     </h3>
-                    <span class="text-xs text-gray-500 pulse-dot">Auto-refreshing...</span>
+                    <span class="text-xs text-ios-gray1 font-medium bg-gray-100 px-3 py-1 rounded-full">Auto-refreshing</span>
                 </div>
-                <div id="resultsContainer">
-                    <div class="text-center text-gray-500 py-8">Loading live results...</div>
+                <div id="resultsContainer" class="space-y-4">
+                    <div class="text-center text-ios-gray1 py-12 text-sm">Loading live results...</div>
                 </div>
             </div>
 
@@ -218,6 +308,8 @@
     </div>
 
     <script>
+        lucide.createIcons();
+
         const API_BASE = 'http://localhost:5000';
         let admin = null;
         let currentTab = 'overview';
@@ -234,7 +326,7 @@
                 return;
             }
             admin = JSON.parse(stored);
-            document.getElementById('adminName').textContent = `Welcome, ${admin.username}`;
+            document.getElementById('adminName').textContent = `Admin: ${admin.username}`;
             switchTab('overview');
             fetchStats();
         }
@@ -246,11 +338,9 @@
 
         // --- Tab Switching ---
         function switchTab(tabId) {
-            // Stop results polling if leaving results tab
             if (currentTab === 'results' && tabId !== 'results') {
                 if (resultsInterval) clearInterval(resultsInterval);
             }
-            // Stop webcam if leaving register tab
             if (currentTab === 'register' && tabId !== 'register') {
                 stopRegWebcam();
             }
@@ -259,7 +349,6 @@
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('tab-active');
-                btn.classList.add('bg-gray-800', 'text-gray-400', 'hover:bg-gray-700');
             });
 
             const content = document.getElementById('content-' + tabId);
@@ -271,10 +360,8 @@
             const tab = document.getElementById('tab-' + tabId);
             if (tab) {
                 tab.classList.add('tab-active');
-                tab.classList.remove('bg-gray-800', 'text-gray-400', 'hover:bg-gray-700');
             }
 
-            // Tab-specific init
             if (tabId === 'register') startRegWebcam();
             if (tabId === 'exam') renderQuestions();
             if (tabId === 'results') {
@@ -319,15 +406,15 @@
             const video = document.getElementById('reg-webcam');
             const canvas = document.getElementById('reg-canvas');
             const captureBtn = document.getElementById('reg-captureBtn');
-            const statusDiv = document.getElementById('reg-status');
 
             canvas.width = video.videoWidth || 640;
             canvas.height = video.videoHeight || 480;
             canvas.getContext('2d').drawImage(video, 0, 0);
 
             captureBtn.disabled = true;
-            captureBtn.textContent = 'Processing...';
-            showStatus('reg-status', 'Detecting face and extracting embedding...', 'info');
+            captureBtn.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin"></i> Processing...';
+            lucide.createIcons();
+            showStatus('reg-status', 'Extracting embedding...', 'info');
 
             try {
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg'));
@@ -344,18 +431,19 @@
                     regEmbedding = data.embedding;
                     document.getElementById('reg-embeddingBadge').classList.remove('hidden');
                     document.getElementById('reg-embeddingInfo').classList.remove('hidden');
-                    document.getElementById('reg-embeddingDims').textContent = `✅ Face embedding extracted: ${data.embedding.length} dimensions`;
-                    document.getElementById('reg-embeddingPreview').textContent = `Preview: [${data.embedding.slice(0, 5).map(v => v.toFixed(4)).join(', ')}...]`;
+                    document.getElementById('reg-embeddingDims').textContent = `Face embedding extracted ✓`;
+                    document.getElementById('reg-embeddingPreview').textContent = `[${data.embedding.slice(0, 3).map(v => v.toFixed(2)).join(', ')}...]`;
                     document.getElementById('reg-submitBtn').disabled = false;
-                    showStatus('reg-status', '✅ Face embedding captured!', 'success');
+                    showStatus('reg-status', 'Face embedding captured!', 'success');
                 } else {
-                    showStatus('reg-status', `❌ ${data.error}`, 'error');
+                    showStatus('reg-status', `${data.error}`, 'error');
                 }
             } catch (err) {
-                showStatus('reg-status', `❌ Error: ${err.message}`, 'error');
+                showStatus('reg-status', `Error: ${err.message}`, 'error');
             } finally {
                 captureBtn.disabled = false;
-                captureBtn.textContent = '🔍 Capture Face Embedding';
+                captureBtn.innerHTML = '<i data-lucide="scan-face" class="w-5 h-5"></i> Capture Face';
+                lucide.createIcons();
             }
         }
 
@@ -369,7 +457,6 @@
             const submitBtn = document.getElementById('reg-submitBtn');
             submitBtn.disabled = true;
             submitBtn.textContent = 'Registering...';
-            showStatus('reg-status', 'Registering student...', 'info');
 
             try {
                 const response = await fetch(`${API_BASE}/api/admin/register_student`, {
@@ -385,7 +472,7 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    showStatus('reg-status', `✅ ${data.message}`, 'success');
+                    showStatus('reg-status', `${data.message}`, 'success');
                     document.getElementById('reg-studentId').value = '';
                     document.getElementById('reg-name').value = '';
                     document.getElementById('reg-email').value = '';
@@ -395,12 +482,14 @@
                     submitBtn.disabled = true;
                     fetchStats();
                 } else {
-                    showStatus('reg-status', `❌ Error: ${data.error || 'Registration failed'}`, 'error');
+                    showStatus('reg-status', `Error: ${data.error || 'Registration failed'}`, 'error');
                 }
             } catch (err) {
-                showStatus('reg-status', `❌ Error: ${err.message}`, 'error');
+                showStatus('reg-status', `Error: ${err.message}`, 'error');
             } finally {
-                submitBtn.disabled = !regEmbedding;
+                if (regEmbedding) {
+                    submitBtn.disabled = false;
+                }
                 submitBtn.textContent = 'Register Student';
             }
         });
@@ -413,23 +502,23 @@
             container.innerHTML = '';
             examQuestions.forEach((q, index) => {
                 container.innerHTML += `
-                    <div class="bg-gray-800/50 p-6 rounded-2xl mb-4 border border-gray-700/50">
+                    <div class="bg-[#F9F9FB] p-5 rounded-2xl border border-black/5 relative">
                         <div class="flex justify-between items-center mb-4">
-                            <h5 class="text-lg font-bold text-white">Question ${q.question_number}</h5>
-                            ${examQuestions.length > 1 ? `<button type="button" onclick="removeQuestion(${index})" class="text-red-400 hover:text-red-300 font-semibold text-sm">Remove</button>` : ''}
+                            <h5 class="text-sm font-semibold text-gray-900 border-b border-black/5 pb-1">Question ${q.question_number}</h5>
+                            ${examQuestions.length > 1 ? `<button type="button" onclick="removeQuestion(${index})" class="text-ios-red hover:underline text-xs font-semibold">Remove</button>` : ''}
                         </div>
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-gray-400 mb-2 text-sm">Question Text</label>
-                                <textarea onchange="updateQuestion(${index}, 'question_text', this.value)" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" rows="2" placeholder="Enter the question..." required>${q.question_text}</textarea>
+                                <label class="block text-gray-600 mb-1 text-xs font-semibold uppercase tracking-wider">Question Text</label>
+                                <textarea onchange="updateQuestion(${index}, 'question_text', this.value)" class="ios-input bg-white text-sm" rows="2" required>${q.question_text}</textarea>
                             </div>
                             <div>
-                                <label class="block text-gray-400 mb-2 text-sm">Reference Answer</label>
-                                <textarea onchange="updateQuestion(${index}, 'reference_answer', this.value)" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" rows="3" placeholder="Enter the ideal answer for AI evaluation..." required>${q.reference_answer}</textarea>
+                                <label class="block text-gray-600 mb-1 text-xs font-semibold uppercase tracking-wider">Reference Answer</label>
+                                <textarea onchange="updateQuestion(${index}, 'reference_answer', this.value)" class="ios-input bg-white text-sm" rows="2" required>${q.reference_answer}</textarea>
                             </div>
                             <div>
-                                <label class="block text-gray-400 mb-2 text-sm">Key Concepts (comma-separated)</label>
-                                <input type="text" onchange="updateQuestion(${index}, 'key_concepts', this.value)" value="${q.key_concepts}" class="w-full px-4 py-3 bg-gray-800 text-white rounded-xl border border-gray-700 focus:border-yellow-500 input-glow outline-none transition-all placeholder-gray-600" placeholder="e.g., algorithm, complexity, optimization" required />
+                                <label class="block text-gray-600 mb-1 text-xs font-semibold uppercase tracking-wider">Key Concepts (csv)</label>
+                                <input type="text" onchange="updateQuestion(${index}, 'key_concepts', this.value)" value="${q.key_concepts}" class="ios-input bg-white text-sm" required />
                             </div>
                         </div>
                     </div>
@@ -461,8 +550,7 @@
             e.preventDefault();
             const submitBtn = document.getElementById('exam-submitBtn');
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Creating Exam...';
-            showStatus('exam-status', 'Creating exam...', 'info');
+            submitBtn.textContent = 'Saving...';
 
             const processedQuestions = examQuestions.map(q => ({
                 ...q,
@@ -477,27 +565,29 @@
                         exam_id: document.getElementById('exam-id').value,
                         title: document.getElementById('exam-title').value,
                         instructions: document.getElementById('exam-instructions').value,
+                        duration_minutes: parseInt(document.getElementById('exam-duration').value) || 60,
                         questions: processedQuestions
                     })
                 });
                 const data = await response.json();
 
                 if (response.ok) {
-                    showStatus('exam-status', `✅ ${data.message}`, 'success');
+                    showStatus('exam-status', `${data.message}`, 'success');
                     document.getElementById('exam-id').value = '';
                     document.getElementById('exam-title').value = '';
                     document.getElementById('exam-instructions').value = '';
+                    document.getElementById('exam-duration').value = '60';
                     examQuestions = [{ question_number: 1, question_text: '', reference_answer: '', key_concepts: '' }];
                     renderQuestions();
                     fetchStats();
                 } else {
-                    showStatus('exam-status', `❌ Error: ${data.error || 'Failed to create exam'}`, 'error');
+                    showStatus('exam-status', `Error: ${data.error || 'Failed'}`, 'error');
                 }
             } catch (err) {
-                showStatus('exam-status', `❌ Error: ${err.message}`, 'error');
+                showStatus('exam-status', `Error: ${err.message}`, 'error');
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'Create Exam';
+                submitBtn.textContent = 'Save Exam';
             }
         });
 
@@ -508,7 +598,7 @@
             e.preventDefault();
             const statusEl = document.getElementById('assign-status');
             statusEl.textContent = 'Assigning...';
-            statusEl.classList.remove('hidden');
+            statusEl.className = 'mt-4 p-4 rounded-xl text-sm font-medium bg-[#E8F2FF] text-ios-blue';
 
             const studentId = document.getElementById('assign-studentId').value;
             const examId = document.getElementById('assign-examId').value;
@@ -522,17 +612,14 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    statusEl.textContent = `✅ Success! Exam ${examId} assigned to ${studentId}`;
-                    statusEl.className = 'mt-4 text-green-400 text-sm';
+                    showStatus('assign-status', `Exam ${examId} assigned to ${studentId}`, 'success');
                     document.getElementById('assign-studentId').value = '';
                     document.getElementById('assign-examId').value = '';
                 } else {
-                    statusEl.textContent = `❌ Error: ${data.error || 'Assignment failed'}`;
-                    statusEl.className = 'mt-4 text-red-400 text-sm';
+                    showStatus('assign-status', `${data.error || 'Assignment failed'}`, 'error');
                 }
             } catch (err) {
-                statusEl.textContent = `❌ Error: ${err.message}`;
-                statusEl.className = 'mt-4 text-red-400 text-sm';
+                showStatus('assign-status', `Error: ${err.message}`, 'error');
             }
         });
 
@@ -548,49 +635,48 @@
 
                 if (results.length === 0) {
                     container.innerHTML = `
-                        <div class="text-center text-gray-500 py-12 bg-gray-800/50 rounded-2xl border-2 border-dashed border-gray-700">
-                            No submissions yet. Start the exam!
+                        <div class="text-center text-ios-gray1 py-12 bg-gray-50 rounded-2xl border border-black/5 text-sm">
+                            No submissions yet. Wait for exams to be taken.
                         </div>
                     `;
                     return;
                 }
 
                 container.innerHTML = results.map((result, i) => `
-                    <div class="bg-gray-800/50 p-6 rounded-2xl border-l-4 border-yellow-500 shadow-lg mb-4">
+                    <div class="bg-white p-5 rounded-2xl border border-black/5 shadow-sm">
                         <div class="flex justify-between items-start mb-4">
                             <div>
-                                <h4 class="text-lg font-bold text-white flex items-center flex-wrap gap-2">
-                                    <span class="bg-gray-700 px-2.5 py-1 rounded-lg text-xs text-gray-300">${result.student_id}</span>
-                                    <span class="text-blue-400">${result.exam_id} - Q${result.question_number}</span>
+                                <h4 class="font-bold flex items-center gap-2">
+                                    <span class="bg-[#F2F2F7] px-2 py-1 rounded-md text-xs text-gray-600 uppercase tracking-widest">${result.student_id}</span>
+                                    <span class="text-ios-blue text-sm">${result.exam_id} &middot; Q${result.question_number}</span>
                                 </h4>
                             </div>
                             <div class="text-right">
-                                <div class="text-3xl font-bold text-green-400">
-                                    ${result.evaluation?.final_score || 0}<span class="text-base text-gray-500">/${result.evaluation?.max_marks || 10}</span>
+                                <div class="text-2xl font-bold bg-[#E8F8ED] text-ios-green px-3 py-1 rounded-lg">
+                                    ${result.evaluation?.final_score || 0}<span class="text-sm font-medium opacity-60">/${result.evaluation?.max_marks || 10}</span>
                                 </div>
-                                <p class="text-gray-500 text-xs uppercase font-bold tracking-wide">Score</p>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 mb-4">
-                            <div class="bg-gray-900/50 p-2.5 rounded-xl text-center">
-                                <div class="text-xs text-gray-500 uppercase">Semantic</div>
-                                <div class="text-white font-bold text-lg">${((result.evaluation?.semantic_similarity || 0) * 100).toFixed(0)}%</div>
+                        <div class="grid grid-cols-3 gap-3 mb-4">
+                            <div class="bg-[#F9F9FB] p-2.5 rounded-xl border border-black/5 text-center">
+                                <div class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Semantic</div>
+                                <div class="font-bold text-gray-900">${((result.evaluation?.semantic_similarity || 0) * 100).toFixed(0)}%</div>
                             </div>
-                            <div class="bg-gray-900/50 p-2.5 rounded-xl text-center">
-                                <div class="text-xs text-gray-500 uppercase">Concepts</div>
-                                <div class="text-white font-bold text-lg">${((result.evaluation?.concept_coverage || 0) * 100).toFixed(0)}%</div>
+                            <div class="bg-[#F9F9FB] p-2.5 rounded-xl border border-black/5 text-center">
+                                <div class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Concepts</div>
+                                <div class="font-bold text-gray-900">${((result.evaluation?.concept_coverage || 0) * 100).toFixed(0)}%</div>
                             </div>
-                            <div class="bg-gray-900/50 p-2.5 rounded-xl text-center">
-                                <div class="text-xs text-gray-500 uppercase">Valid</div>
-                                <div class="text-white font-bold text-lg">${((result.evaluation?.completeness || 0) * 100).toFixed(0)}%</div>
+                            <div class="bg-[#F9F9FB] p-2.5 rounded-xl border border-black/5 text-center">
+                                <div class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Complete</div>
+                                <div class="font-bold text-gray-900">${((result.evaluation?.completeness || 0) * 100).toFixed(0)}%</div>
                             </div>
                         </div>
-                        <div class="bg-gray-900/50 p-4 rounded-xl">
-                            <p class="text-gray-500 text-xs mb-1 uppercase font-bold">Student Answer</p>
-                            <p class="text-white italic leading-relaxed">"${result.answer_text}"</p>
+                        <div class="bg-[#F2F2F7] p-4 rounded-xl">
+                            <p class="text-[10px] uppercase font-bold text-gray-500 mb-1.5 tracking-wider">Student Transcription</p>
+                            <p class="text-gray-800 text-sm leading-relaxed">"${result.answer_text}"</p>
                         </div>
                         <div class="mt-3 text-right">
-                            <p class="text-gray-600 text-xs">Submitted: ${result.submitted_at ? new Date(result.submitted_at).toLocaleTimeString() : 'Just now'}</p>
+                            <p class="text-ios-gray1 text-[11px] font-medium">Submitted: ${result.submitted_at ? new Date(result.submitted_at).toLocaleTimeString() : 'Just now'}</p>
                         </div>
                     </div>
                 `).join('');
@@ -602,20 +688,18 @@
         // --- Utility ---
         function showStatus(id, message, type) {
             const el = document.getElementById(id);
-            el.classList.remove('hidden', 'bg-green-900/50', 'text-green-300', 'bg-red-900/50', 'text-red-300', 'bg-blue-900/50', 'text-blue-300', 'border-green-500/50', 'border-red-500/50', 'border-blue-500/50');
+            el.classList.remove('hidden');
             if (type === 'success') {
-                el.className = 'p-4 rounded-xl text-sm bg-green-900/50 text-green-300 border border-green-500/50';
+                el.className = 'mt-4 p-4 rounded-xl text-sm font-medium bg-[#E8F8ED] text-ios-green';
             } else if (type === 'error') {
-                el.className = 'p-4 rounded-xl text-sm bg-red-900/50 text-red-300 border border-red-500/50';
+                el.className = 'mt-4 p-4 rounded-xl text-sm font-medium bg-[#FFE8E7] text-ios-red';
             } else {
-                el.className = 'p-4 rounded-xl text-sm bg-blue-900/50 text-blue-300 border border-blue-500/50';
+                el.className = 'mt-4 p-4 rounded-xl text-sm font-medium bg-[#E8F2FF] text-ios-blue';
             }
             el.textContent = message;
         }
 
-        // --- Initialize ---
         init();
     </script>
-
 </body>
 </html>

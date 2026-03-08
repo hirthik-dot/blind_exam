@@ -39,11 +39,11 @@ with app.app_context():
                 "email": "admin@demo.com"
             }
             get_admins().insert_one(admin_doc)
-            print("✅ Default admin created (username: admin, password: admin123)")
+            print("[OK] Default admin created (username: admin, password: admin123)")
         else:
-            print("✅ Admin account exists")
+            print("[OK] Admin account exists")
     except Exception as e:
-        print(f"⚠️  Could not create admin: {e}")
+        print(f"[WARN] Could not create admin: {e}")
 
 # Register Blueprints
 from routes import admin_routes, student_routes, exam_routes

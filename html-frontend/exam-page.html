@@ -6,79 +6,138 @@
     <meta name="description" content="Voice Exam Page - Voice Exam System">
     <title>Voice Exam - Voice Exam System</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                    colors: {
+                        ios: {
+                            blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30',
+                            bg: '#F2F2F7', surface: '#FFFFFF', gray1: '#8E8E93', gray4: '#D1D1D6', gray6: '#F2F2F7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'Segoe UI', 'sans-serif'],
+                        mono: ['"SF Mono"', 'Monaco', 'Inconsolata', 'monospace']
+                    },
+                    boxShadow: {
+                        'ios': '0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04)',
+                    }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { 
+            background-color: var(--ios-bg, #F2F2F7);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .ios-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 16px 32px rgba(0,0,0,0.04);
+        }
+        .ios-btn-primary {
+            background: #007AFF;
+            color: white;
+            border-radius: 9999px;
+            padding: 18px 40px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 16px rgba(0, 122, 255, 0.2);
+        }
+        .ios-btn-primary:active { transform: scale(0.96); }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
-        @keyframes recording-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.08); box-shadow: 0 0 0 25px rgba(239, 68, 68, 0); } }
-        .recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        @keyframes pulse-ring { 
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5); } 
+            70% { transform: scale(1.05); box-shadow: 0 0 0 30px rgba(255, 59, 48, 0); } 
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); } 
+        }
+        .recording-pulse { animation: pulse-ring 2s infinite; }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+<body class="min-h-screen text-gray-900 flex flex-col">
 
     <!-- Navbar -->
-    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-gray-800 px-6 py-4 sticky top-0 z-50">
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-[20px] border-b border-black/5 px-6 py-4">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-                🎓 Voice Exam
+            <a href="index.html" class="text-xl font-bold flex items-center gap-2 text-gray-900">
+                <i data-lucide="book-open" class="text-ios-blue w-6 h-6"></i> Voice Exam
             </a>
-            <a href="index.html" class="text-gray-400 hover:text-white transition-colors text-sm">← Home</a>
+            <a href="index.html" class="text-ios-blue hover:text-blue-700 transition-colors text-sm font-medium flex items-center gap-1.5">
+                <i data-lucide="home" class="w-4 h-4"></i> Home
+            </a>
         </div>
     </nav>
 
-    <!-- Main -->
-    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-73px)] text-center p-8">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
 
-        <h1 id="stateTitle" class="text-5xl sm:text-6xl font-bold bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent mb-8">IDLE</h1>
+        <h1 id="stateTitle" class="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight mb-8">IDLE</h1>
 
         <!-- Question Display -->
-        <div id="questionBox" class="hidden text-2xl text-white text-center p-8 bg-gray-900/80 backdrop-blur-lg rounded-2xl max-w-2xl border border-gray-800 shadow-2xl mb-8">
-            <p class="text-gray-500 mb-2 text-sm uppercase tracking-wide">Question <span id="questionNum">1</span></p>
-            <p id="questionText" class="mt-4 text-3xl leading-relaxed"></p>
+        <div id="questionBox" class="hidden ios-card p-8 sm:p-12 w-full max-w-3xl mb-10 border border-black/5">
+            <div class="inline-block bg-[#F2F2F7] text-ios-blue font-bold tracking-wider text-xs uppercase px-3 py-1 rounded-full mb-4">
+                Question <span id="questionNum">1</span>
+            </div>
+            <p id="questionText" class="text-2xl sm:text-3xl font-medium leading-relaxed tracking-tight text-gray-900"></p>
         </div>
 
         <!-- Start Button -->
-        <div id="startBtn" class="mb-8">
-            <button onclick="startExam()" class="bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-black px-12 py-6 text-2xl font-bold rounded-full transition-all transform hover:scale-105 shadow-lg shadow-yellow-500/30">
-                ▶ START VOICE EXAM
+        <div id="startBtn" class="mb-10">
+            <button onclick="startExam()" class="ios-btn-primary">
+                <i data-lucide="play-circle" class="w-8 h-8"></i>
+                Start Voice Exam
             </button>
         </div>
 
         <!-- Listening Indicator -->
-        <div id="listeningIndicator" class="hidden mb-8">
-            <div class="recording-pulse w-48 h-48 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
-                <span class="text-white text-2xl font-bold">LISTENING...</span>
+        <div id="listeningIndicator" class="hidden mb-12">
+            <div class="recording-pulse w-40 h-40 bg-ios-red rounded-full flex flex-col items-center justify-center text-white mx-auto shadow-lg shadow-red-500/20">
+                <i data-lucide="mic" class="w-12 h-12 mb-2"></i>
+                <span class="text-sm font-bold tracking-widest uppercase">Listening</span>
             </div>
+            <p class="text-ios-gray1 mt-6 text-sm font-medium">Please speak your answer clearly.</p>
         </div>
 
         <!-- Confirm Answer -->
-        <div id="confirmBox" class="hidden mt-8 p-6 bg-green-900/50 rounded-2xl max-w-2xl border border-green-500/30 mb-8">
-            <h3 class="text-xl text-green-300 mb-2">You said:</h3>
-            <p id="confirmText" class="text-white text-lg italic"></p>
-            <p class="text-gray-400 mt-4 text-sm">Proceeding to next question...</p>
+        <div id="confirmBox" class="hidden mt-8 p-6 bg-[#E8F8ED] rounded-2xl max-w-2xl border border-ios-green/20 mb-8 mx-auto w-full">
+            <div class="flex items-center gap-2 text-ios-green font-bold justify-center mb-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                <span>Recorded Answer:</span>
+            </div>
+            <p id="confirmText" class="text-gray-900 text-lg font-medium italic"></p>
+            <div class="flex justify-center mt-5">
+                <span class="bg-white/50 text-ios-green text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-widest">
+                    Proceeding to next question...
+                </span>
+            </div>
         </div>
 
         <!-- Finished -->
-        <div id="finishedBox" class="hidden text-center mb-8">
-            <h2 class="text-5xl text-green-400 mb-4 font-bold">🎉 Exam Complete!</h2>
-            <p class="text-gray-300 text-xl">Thank you for participating.</p>
-            <a href="index.html" class="inline-block mt-6 bg-gradient-to-r from-yellow-400 to-amber-500 text-black font-bold py-3 px-8 rounded-full text-lg">
-                Return Home
+        <div id="finishedBox" class="hidden text-center mb-8 bg-white p-12 rounded-3xl border border-black/5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] w-full max-w-2xl">
+            <div class="w-24 h-24 bg-[#E8F8ED] rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="party-popper" class="w-12 h-12 text-ios-green"></i>
+            </div>
+            <h2 class="text-4xl text-gray-900 mb-3 font-extrabold tracking-tight">Exam Complete!</h2>
+            <p class="text-ios-gray1 text-lg mb-10 font-medium">Your answers have been successfully submitted.</p>
+            <a href="index.html" class="ios-btn-primary bg-ios-blue shadow-none px-8 py-4">
+                Return to Home
             </a>
         </div>
     </div>
 
     <script>
+        lucide.createIcons();
         const API_BASE = 'http://localhost:5000';
 
         // Hardcoded exam ID for demo
@@ -93,17 +152,16 @@
 
         function startExam() {
             document.getElementById('startBtn').classList.add('hidden');
-            document.getElementById('stateTitle').textContent = 'INSTRUCTIONS';
+            document.getElementById('stateTitle').textContent = 'Instructions...';
 
-            // Play instructions (simulated)
             setTimeout(() => {
                 fetchAndReadQuestion();
-            }, 2000);
+            }, 1500);
         }
 
         async function fetchAndReadQuestion() {
             try {
-                document.getElementById('stateTitle').textContent = 'QUESTION READ';
+                document.getElementById('stateTitle').textContent = 'Reading Question...';
                 document.getElementById('listeningIndicator').classList.add('hidden');
                 document.getElementById('confirmBox').classList.add('hidden');
 
@@ -118,6 +176,7 @@
                 questionData = data;
 
                 document.getElementById('questionBox').classList.remove('hidden');
+                document.getElementById('questionBox').classList.add('fade-in');
                 document.getElementById('questionNum').textContent = currentQ;
                 document.getElementById('questionText').textContent = data.question?.question_text || data.question_text || 'Loading...';
 
@@ -139,12 +198,30 @@
         }
 
         async function startListening() {
-            document.getElementById('stateTitle').textContent = 'WAITING FOR ANSWER';
+            document.getElementById('stateTitle').textContent = 'Speak Now';
             document.getElementById('listeningIndicator').classList.remove('hidden');
+            document.getElementById('listeningIndicator').classList.add('fade-in');
 
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const mediaRecorder = new MediaRecorder(stream);
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 44100,
+                        channelCount: 1
+                    } 
+                });
+                
+                const options = { 
+                    mimeType: 'audio/webm;codecs=opus',
+                    audioBitsPerSecond: 128000 
+                };
+
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    delete options.mimeType;
+                }
+                
+                const mediaRecorder = new MediaRecorder(stream, options);
                 const chunks = [];
 
                 mediaRecorder.ondataavailable = (e) => {
@@ -156,13 +233,18 @@
                     const audioFile = new File([audioBlob], 'recording.wav', { type: 'audio/wav' });
 
                     document.getElementById('listeningIndicator').classList.add('hidden');
-                    document.getElementById('stateTitle').textContent = 'SUBMITTING...';
+                    document.getElementById('stateTitle').textContent = 'Submitting...';
 
                     const formData = new FormData();
                     formData.append('audio', audioFile);
                     formData.append('exam_id', examId);
                     formData.append('student_id', studentId);
                     formData.append('question_number', currentQ);
+                    
+                    if (questionData) {
+                        formData.append('exam_title', questionData.exam_title || '');
+                        formData.append('exam_subject', questionData.subject || '');
+                    }
 
                     try {
                         const res = await fetch(`${API_BASE}/api/exam/submit_answer`, {
@@ -172,15 +254,15 @@
                         const data = await res.json();
                         transcribedText = data.transcribed_text || '';
 
-                        document.getElementById('stateTitle').textContent = 'CONFIRM ANSWER';
+                        document.getElementById('stateTitle').textContent = 'Answer Saved';
                         document.getElementById('confirmBox').classList.remove('hidden');
+                        document.getElementById('confirmBox').classList.add('fade-in');
                         document.getElementById('confirmText').textContent = `"${transcribedText}"`;
 
-                        // Auto advance
                         setTimeout(() => {
                             currentQ++;
                             fetchAndReadQuestion();
-                        }, 5000);
+                        }, 4000);
 
                     } catch (e) {
                         console.error('Submission failed', e);
@@ -190,7 +272,6 @@
                 };
 
                 mediaRecorder.start();
-                // 10 second recording
                 setTimeout(() => {
                     if (mediaRecorder.state === 'recording') mediaRecorder.stop();
                 }, 10000);
@@ -201,13 +282,13 @@
         }
 
         function showFinished() {
-            document.getElementById('stateTitle').textContent = 'FINISHED';
+            document.getElementById('stateTitle').classList.add('hidden');
             document.getElementById('questionBox').classList.add('hidden');
             document.getElementById('listeningIndicator').classList.add('hidden');
             document.getElementById('confirmBox').classList.add('hidden');
             document.getElementById('finishedBox').classList.remove('hidden');
+            document.getElementById('finishedBox').classList.add('fade-in');
         }
     </script>
-
 </body>
 </html>

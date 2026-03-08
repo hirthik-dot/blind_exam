@@ -13,5 +13,5 @@ class Config:
     FACE_FOLDER = os.path.join(UPLOAD_FOLDER, 'faces')
     
     # AI Settings
-    WHISPER_MODEL = 'base'
+    WHISPER_MODEL = 'small'
     SBERT_MODEL = 'paraphrase-MiniLM-L6-v2'
